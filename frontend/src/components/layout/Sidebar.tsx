@@ -37,18 +37,14 @@ export function Sidebar({ route, open, onNavigate }: { route: Route; open: boole
       <div className="sidebar-foot">
         {mode === "mock" ? (
           <>
-            <p>
-              <strong>Mock demonstration mode.</strong> Fixtures replay recorded backend responses and synthetic maritime data. No decision logic runs in the browser.
-            </p>
+            <p>Mock data: recorded backend responses and synthetic fixtures.</p>
             <button className="btn btn-ghost btn-sm" onClick={resetMock}>
               <RotateCcw size={13} /> Reset demo state
             </button>
           </>
         ) : (
           <p>
-            <strong>Live API</strong>
-            <code className="block">{api.baseUrl}</code>
-            Decisions are evaluated by the backend. History lists records created from this browser.
+            Live API <code className="block">{api.baseUrl}</code>
           </p>
         )}
       </div>

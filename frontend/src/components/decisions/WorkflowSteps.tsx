@@ -8,23 +8,23 @@ export interface WorkflowStep {
   action?: ReactNode;
 }
 
-/** Evidence-to-decision demonstration stepper. Steps describe API calls; they contain no logic. */
-export function WorkflowSteps({ steps, title = "Evidence-to-decision workflow" }: { steps: WorkflowStep[]; title?: string }) {
+/** Compact evidence-to-decision stepper: one row of steps, then the current step's action. */
+export function WorkflowSteps({ steps }: { steps: WorkflowStep[] }) {
+  const current = steps.find((s) => s.state === "current") ?? steps[steps.length - 1];
   return (
-    <section className="workflow" aria-label={title}>
-      <div className="workflow-title">{title}</div>
-      <ol>
+    <section className="stepper" aria-label="Workflow">
+      <ol className="stepper-row">
         {steps.map((step, index) => (
-          <li key={step.label} className={`wf-step wf-${step.state}`}>
-            <span className="wf-index">{step.state === "done" ? <Check size={12} /> : index + 1}</span>
-            <div className="wf-body">
-              <strong>{step.label}</strong>
-              <span className="wf-detail">{step.detail}</span>
-              {step.action && step.state !== "pending" && <div className="wf-action">{step.action}</div>}
-            </div>
+          <li key={step.label} className={`stepper-step s-${step.state}`} title={typeof step.detail === "string" ? step.detail : undefined}>
+            <span className="stepper-dot">{step.state === "done" ? <Check size={11} /> : index + 1}</span>
+            <span className="stepper-label">{step.label}</span>
           </li>
         ))}
       </ol>
+      <div className="stepper-current">
+        <span className="muted small">{current.detail}</span>
+        {current.action}
+      </div>
     </section>
   );
 }

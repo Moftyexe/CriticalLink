@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertOctagon, FlaskConical } from "lucide-react";
+import { AlertOctagon } from "lucide-react";
 import { AppProvider, useApp } from "./AppContext";
 import { useHashRoute } from "../hooks/useHashRoute";
 import { TopBar } from "../components/layout/TopBar";
@@ -15,17 +15,8 @@ import { DecisionHistoryPage } from "../features/audit/DecisionHistoryPage";
 
 function ConnectivityBanner() {
   const { mode, connectivity, lastRetrievedAt } = useApp();
-  if (mode === "mock") {
-    return (
-      <div className="banner banner-mock" role="note">
-        <FlaskConical size={14} />
-        <span>
-          <strong>Mock demonstration mode.</strong> Data and decisions are labelled fixtures served in the browser. They are not live, and the mock is not a decision engine.
-        </span>
-      </div>
-    );
-  }
-  if (connectivity.kind !== "unreachable") return null;
+  // Mock mode is identified by the top-bar pill and decision badges; only failures get a banner.
+  if (mode === "mock" || connectivity.kind !== "unreachable") return null;
   return (
     <div className="banner banner-error" role="alert">
       <AlertOctagon size={14} />

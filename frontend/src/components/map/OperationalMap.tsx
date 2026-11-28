@@ -16,7 +16,6 @@ interface OperationalMapProps {
   onPick?: (coordinates: [number, number]) => void;
   height?: string;
   ariaLabel: string;
-  compact?: boolean;
 }
 
 function baseStyle(basemap: boolean): StyleSpecification {
@@ -52,7 +51,7 @@ function readBasemap(): boolean {
 }
 
 /** Shared MapLibre canvas. Works without tiles (offline background) and without WebGL (fallback message). */
-export function OperationalMap({ layers, bounds, onFeatureClick, pickMode, onPick, height = "100%", ariaLabel, compact }: OperationalMapProps) {
+export function OperationalMap({ layers, bounds, onFeatureClick, pickMode, onPick, height = "100%", ariaLabel }: OperationalMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [ready, setReady] = useState(false);
@@ -62,7 +61,7 @@ export function OperationalMap({ layers, bounds, onFeatureClick, pickMode, onPic
   const [hidden, setHidden] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(layers.filter((l) => l.defaultVisible === false).map((l) => [l.id, true])),
   );
-  const [legendOpen, setLegendOpen] = useState(() => !compact && window.innerWidth > 900);
+  const [legendOpen, setLegendOpen] = useState(false);
   const handlers = useRef({ onFeatureClick, onPick, pickMode });
   handlers.current = { onFeatureClick, onPick, pickMode };
   const layersRef = useRef(layers);
@@ -196,10 +195,10 @@ export function OperationalMap({ layers, bounds, onFeatureClick, pickMode, onPic
       <div className="op-map-legend">
         <div className="op-map-legend-head">
           <button type="button" className="icon-btn" onClick={() => setLegendOpen((o) => !o)} aria-expanded={legendOpen}>
-            <Layers size={14} /> <span>Evidence layers</span>
+            <Layers size={14} /> <span>Layers</span>
           </button>
           <button type="button" className="icon-btn" onClick={toggleBasemap} title="Basemap tiles are fetched from Esri and need internet access">
-            <MapIcon size={14} /> <span>{basemap ? "Basemap on" : "Basemap off"}</span>
+            <MapIcon size={14} /> <span>{basemap ? "Basemap" : "No basemap"}</span>
           </button>
         </div>
         {tileError && basemap && <p className="op-map-note">Basemap tiles unavailable. Layers are drawn on the offline background.</p>}
@@ -217,9 +216,6 @@ export function OperationalMap({ layers, bounds, onFeatureClick, pickMode, onPic
                 >
                   <span className={`swatch swatch-${layer.legend.swatch}`} style={{ ["--swatch" as string]: layer.legend.color }} />
                   <span className="legend-label">{layer.label}</span>
-                  <span className={`legend-origin origin-text-${layer.origin}`}>
-                    {layer.origin === "assessment" ? "Assessed" : ORIGIN_META[layer.origin].label}
-                  </span>
                   {hidden[layer.id] ? <EyeOff size={12} /> : <Eye size={12} />}
                 </button>
               ))}

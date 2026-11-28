@@ -1,10 +1,10 @@
 import { useEffect } from "react";
-import { Anchor, ArrowRight, FileSearch, GitCompare, Hand, LifeBuoy, MessageSquare } from "lucide-react";
+import { Anchor, ArrowRight, GitCompare, Hand, LifeBuoy } from "lucide-react";
 import { useApp } from "../../app/AppContext";
 import { useAsync } from "../../hooks/useAsync";
 import { navigate } from "../../hooks/useHashRoute";
 import type { DecisionHistoryEntry, Evidence, ObservationReport, ScenarioSummary } from "../../types/contracts";
-import { Badge, DecisionStatusBadge, EmptyState, ErrorState, LoadingState, OriginBadge, Panel } from "../../components/common/ui";
+import { Badge, DecisionStatusBadge, EmptyState, ErrorState, LoadingState, Panel } from "../../components/common/ui";
 import { decisionStatus } from "../../components/common/vocabulary";
 import { formatRelative, formatUtc } from "../../components/common/format";
 
@@ -68,8 +68,7 @@ export function OverviewPage() {
   const metrics = [
     { label: "Scenarios loaded", value: d.scenarios.length, note: d.unavailable.length ? `${d.unavailable.length} source unavailable` : "historical and synthetic" },
     { label: "Evidence records", value: allEvidence.length, note: Object.entries(byOrigin).map(([o, n]) => `${n} ${o}`).join(" · ") || "none" },
-    { label: "Unverified reports", value: unverifiedReports, note: "awaiting assessment or verification" },
-    { label: "Pending human review", value: pending.length, note: "current records requiring review" },
+    { label: "Pending human review", value: pending.length, note: `${unverifiedReports} unverified report${unverifiedReports === 1 ? "" : "s"}` },
     { label: "Decision records", value: d.history.length, note: d.history[0] ? `latest ${formatRelative(d.history[0].decision.recordedAt)}` : "none recorded" },
   ];
 
@@ -78,18 +77,7 @@ export function OverviewPage() {
       <header className="page-head">
         <div>
           <h1>Operational overview</h1>
-          <p className="muted">
-            Space-derived evidence, external records and human observations are assessed by the backend. Decisions are recorded, explained and reassessed when evidence changes.
-          </p>
-        </div>
-        <div className="pipeline" aria-label="CriticalLink pipeline">
-          <span>Evidence</span>
-          <ArrowRight size={13} />
-          <span>Integrity assessment</span>
-          <ArrowRight size={13} />
-          <span>Decision record</span>
-          <ArrowRight size={13} />
-          <span>Reassessment</span>
+          <p className="muted">Evidence is assessed by the backend. Decisions are recorded, explained and reassessed when evidence changes.</p>
         </div>
       </header>
 
@@ -110,7 +98,7 @@ export function OverviewPage() {
       ))}
 
       <div className="overview-grid">
-        <Panel title="Active scenarios" subtitle="Demonstration incidents. None represents current conditions.">
+        <Panel title="Scenarios" subtitle="Demonstration incidents. None represents current conditions.">
           <div className="scenario-cards">
             {current.map(({ scenario, decision }) => (
               <button
@@ -122,9 +110,7 @@ export function OverviewPage() {
                 <div className="scenario-card-top">
                   <span className="scenario-card-icon">{scenario.domain === "maritime" ? <Anchor size={16} /> : <LifeBuoy size={16} />}</span>
                   <span className="domain-tag">{scenario.domain}</span>
-                  {scenario.origins.map((o) => (
-                    <OriginBadge key={o} origin={o} />
-                  ))}
+                  <span className="muted small">{scenario.origins.join(" · ")}</span>
                 </div>
                 <strong>{scenario.title}</strong>
                 <span className="muted small">
@@ -198,44 +184,6 @@ export function OverviewPage() {
           )}
         </Panel>
 
-        <Panel title="Evidence summary" icon={<FileSearch size={15} />} subtitle="By scenario and classification">
-          <table className="table compact">
-            <thead>
-              <tr>
-                <th>Scenario</th>
-                <th>Records</th>
-                <th>Classification</th>
-                <th>Assessed in current record</th>
-              </tr>
-            </thead>
-            <tbody>
-              {current.map(({ scenario, decision }) => {
-                const items = d.evidence[scenario.id] ?? [];
-                const origins = [...new Set(items.map((e) => e.origin))];
-                return (
-                  <tr key={scenario.id}>
-                    <td>{scenario.title}</td>
-                    <td className="num">{items.length}</td>
-                    <td>
-                      {origins.map((o) => (
-                        <OriginBadge key={o} origin={o} />
-                      ))}
-                    </td>
-                    <td className="num">{decision ? items.filter((e) => decision.evidenceIds.includes(e.id)).length : "—"}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          <div className="panel-foot">
-            <button className="btn btn-ghost btn-sm" onClick={() => navigate("evidence")}>
-              <FileSearch size={13} /> Inspect evidence
-            </button>
-            <button className="btn btn-ghost btn-sm" onClick={() => navigate("reports")}>
-              <MessageSquare size={13} /> Ground reports ({d.reports.length})
-            </button>
-          </div>
-        </Panel>
       </div>
     </div>
   );

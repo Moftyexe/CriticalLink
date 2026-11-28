@@ -69,7 +69,7 @@ export function ReportsPage() {
         </div>
         <div className="ws-side">
           <Panel title="Location" subtitle="Click Pick on map, then click a point" className="map-panel small-map" flush>
-            <OperationalMap layers={layers} bounds={LEINSTER_BOUNDS} ariaLabel="Report location map" pickMode={picking} onPick={setDraft} compact />
+            <OperationalMap layers={layers} bounds={LEINSTER_BOUNDS} ariaLabel="Report location map" pickMode={picking} onPick={setDraft} />
           </Panel>
           <Panel title="Submitted reports" subtitle={`${reports.length} for ${scenario.title}`}>
             {ws.reports.error && !ws.reports.data ? (
