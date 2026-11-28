@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "classification": "mock_fixture",
+    "note": "Simulated hubs are projected from docker/init/007-leinster-dss-scenarios.sql. Reference facilities are listed for orientation only. Locations do not establish current service availability."
+  },
+  "simulated_hubs": [
+    { "id": "hub-wexford-coord", "name": "Wexford Flood Coordination Point", "locality": "Wexford", "role": "Coordination and rescue staging", "coordinates": [-6.4633, 52.3369], "source_ref": "docker/init/007-leinster-dss-scenarios.sql:21" },
+    { "id": "hub-kilkenny-regional", "name": "Kilkenny Regional Response Hub", "locality": "Kilkenny", "role": "Regional supply and welfare staging", "coordinates": [-7.2521, 52.6541], "source_ref": "docker/init/007-leinster-dss-scenarios.sql:22" },
+    { "id": "hub-carlow-relay", "name": "Carlow Mutual-Aid Relay", "locality": "Carlow", "role": "Mutual-aid relay and transport", "coordinates": [-6.9268, 52.8306], "source_ref": "docker/init/007-leinster-dss-scenarios.sql:23" },
+    { "id": "hub-wicklow-east", "name": "Wicklow Eastern Corridor Hub", "locality": "Wicklow", "role": "Evacuation and eastern support corridor", "coordinates": [-6.0454, 52.9543], "source_ref": "docker/init/007-leinster-dss-scenarios.sql:24" },
+    { "id": "hub-waterford-south", "name": "Waterford Southern Support Point", "locality": "Waterford", "role": "Southern regional logistics support", "coordinates": [-7.1119, 52.2593], "source_ref": "docker/init/007-leinster-dss-scenarios.sql:25" },
+    { "id": "hub-wexford-assembly", "name": "Wexford Evacuation Assembly 01", "locality": "Wexford", "role": "Family welfare and transport assembly", "coordinates": [-6.462, 52.3401], "source_ref": "docker/init/007-leinster-dss-scenarios.sql:26" },
+    { "id": "hub-kilkenny-assembly", "name": "Kilkenny Evacuation Assembly 02", "locality": "Kilkenny", "role": "Shelter and evacuation assembly", "coordinates": [-7.256, 52.6515], "source_ref": "docker/init/007-leinster-dss-scenarios.sql:27" }
+  ],
+  "reference_services": [
+    { "id": "svc-wexford-general", "name": "Wexford General Hospital", "category": "Hospital", "locality": "Wexford", "coordinates": [-6.4772, 52.3384], "coordinate_quality": "approximate", "source_ref": "Demonstration reference list. Not in repository seed; verify against an authoritative registry." },
+    { "id": "svc-st-lukes-kilkenny", "name": "St Luke's General Hospital", "category": "Hospital", "locality": "Kilkenny", "coordinates": [-7.2559, 52.6639], "coordinate_quality": "approximate", "source_ref": "Demonstration reference list. Not in repository seed; verify against an authoritative registry." },
+    { "id": "svc-uh-waterford", "name": "University Hospital Waterford", "category": "Hospital", "locality": "Waterford", "coordinates": [-7.087, 52.247], "coordinate_quality": "approximate", "source_ref": "Demonstration reference list. Not in repository seed; verify against an authoritative registry." },
+    { "id": "svc-irish-nec", "name": "Irish National Emergency Coordination", "category": "Disaster Response", "locality": "Dublin", "coordinates": [-6.2603, 53.3498], "coordinate_quality": "seeded", "source_ref": "docker/init/003-eu-disaster-services.sql:28" },
+    { "id": "svc-st-james", "name": "St James's Hospital", "category": "Hospital", "locality": "Dublin", "coordinates": [-6.2929, 53.3397], "coordinate_quality": "seeded", "source_ref": "docker/init/002-services.sql:21" }
+  ]
+}
