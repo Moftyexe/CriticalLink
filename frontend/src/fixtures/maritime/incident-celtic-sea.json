@@ -1,0 +1,1435 @@
+{
+ "_meta": {
+  "classification": "synthetic_mock_fixture",
+  "note": "Hand-authored maritime demonstration fixture. Outcomes are scripted, not computed. No genuine AIS, SAR or operator data is included."
+ },
+ "scenario": {
+  "id": "synthetic-celtic-sea-cable-review",
+  "domain": "maritime",
+  "title": "Subsea cable anomaly review \u00b7 Celtic Sea (synthetic)",
+  "summary": "An optical-loss alarm on an illustrative subsea cable segment coincides with an AIS reception gap and a Sentinel-1-derived radar detection with no AIS match.",
+  "region": "Celtic Sea (illustrative geometry)",
+  "classification": "synthetic_exercise",
+  "incident_date": "2026-03-14",
+  "source_label": "CriticalLink synthetic maritime fixture",
+  "review_area": {
+   "type": "FeatureCollection",
+   "features": [
+    {
+     "type": "Feature",
+     "id": "review-area",
+     "properties": {
+      "name": "Incident review area (synthetic)"
+     },
+     "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         -7.1,
+         52.05
+        ],
+        [
+         -5.8,
+         52.05
+        ],
+        [
+         -5.8,
+         51.4
+        ],
+        [
+         -7.1,
+         51.4
+        ],
+        [
+         -7.1,
+         52.05
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "infrastructure": [
+   {
+    "id": "SYN-CABLE-SC-A",
+    "name": "SYN-CABLE segment SC-A",
+    "kind": "subsea_cable",
+    "operator": "Synthetic cable operator",
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -6.95,
+       51.98
+      ],
+      [
+       -6.7,
+       51.86
+      ],
+      [
+       -6.45,
+       51.74
+      ],
+      [
+       -6.2,
+       51.62
+      ],
+      [
+       -5.95,
+       51.5
+      ]
+     ]
+    },
+    "length_km": 87,
+    "classification": "synthetic_illustrative_asset",
+    "limitations": [
+     "Illustrative geometry. Does not represent any real cable route."
+    ]
+   }
+  ],
+  "candidates": [
+   {
+    "id": "routine-monitoring",
+    "name": "Continue routine monitoring",
+    "kind": "monitoring",
+    "description": "No additional action beyond scheduled surveillance."
+   },
+   {
+    "id": "analyst-review",
+    "name": "Request analyst review of surveillance discrepancy",
+    "kind": "review",
+    "description": "Human analyst reviews the AIS gap and unmatched radar detection."
+   },
+   {
+    "id": "authority-referral",
+    "name": "Refer to national maritime authority for review",
+    "kind": "escalation",
+    "description": "Refer the incident package for authority review. Not an attribution or enforcement request."
+   },
+   {
+    "id": "additional-acquisition",
+    "name": "Request additional satellite acquisition",
+    "kind": "tasking",
+    "description": "Request a further SAR or optical acquisition over segment SC-A."
+   }
+  ],
+  "limitations": [
+   "All vessels, tracks, detections and the cable segment are synthetic.",
+   "Sentinel-1 provides periodic snapshots, not continuous monitoring. Derived detections arrive hours after acquisition.",
+   "An unmatched radar detection means no AIS record was correlated. It does not establish intent or wrongdoing.",
+   "AIS is self-reported and unauthenticated. Reception gaps can result from receiver coverage."
+  ]
+ },
+ "evidence_initial": [
+  {
+   "product_id": null,
+   "source_url": null,
+   "available_at": "2026-03-14T06:32:00Z",
+   "retrieved_at": "2026-03-14T06:35:00Z",
+   "coverage": null,
+   "attributes": {
+    "vessel_name": "SYN VESSEL ALPHA",
+    "mmsi": "SYN-000000001",
+    "feed": "A (terrestrial VHF)",
+    "observation_window": [
+     "2026-03-14T02:00:00Z",
+     "2026-03-14T06:30:00Z"
+    ],
+    "positions": [
+     {
+      "t": "2026-03-14T02:00:00Z",
+      "lon": -7.4,
+      "lat": 51.6,
+      "sog_kn": 9.5
+     },
+     {
+      "t": "2026-03-14T02:30:00Z",
+      "lon": -7.272,
+      "lat": 51.6004,
+      "sog_kn": 9.55
+     },
+     {
+      "t": "2026-03-14T03:00:00Z",
+      "lon": -7.144,
+      "lat": 51.6008,
+      "sog_kn": 9.5
+     },
+     {
+      "t": "2026-03-14T04:50:00Z",
+      "lon": -6.6747,
+      "lat": 51.6023,
+      "sog_kn": 9.583333333333334
+     },
+     {
+      "t": "2026-03-14T05:00:00Z",
+      "lon": -6.632,
+      "lat": 51.6024,
+      "sog_kn": 9.5
+     },
+     {
+      "t": "2026-03-14T05:30:00Z",
+      "lon": -6.504,
+      "lat": 51.6028,
+      "sog_kn": 9.55
+     },
+     {
+      "t": "2026-03-14T06:00:00Z",
+      "lon": -6.376,
+      "lat": 51.6032,
+      "sog_kn": 9.5
+     },
+     {
+      "t": "2026-03-14T06:30:00Z",
+      "lon": -6.248,
+      "lat": 51.6036,
+      "sog_kn": 9.55
+     }
+    ],
+    "reception_gaps": [
+     {
+      "from": "2026-03-14T03:05:00Z",
+      "to": "2026-03-14T04:45:00Z"
+     }
+    ]
+   },
+   "provenance": {
+    "original_source": "AIS transponder self-report (SYN VESSEL ALPHA)",
+    "publishing_organisation": "Synthetic terrestrial AIS network A",
+    "upstream_datasets": [],
+    "derived_from": [],
+    "measurement_method": "VHF AIS reception",
+    "shared_dependencies": [
+     "transponder:SYN-000000001"
+    ]
+   },
+   "authentication": "unknown",
+   "sha256": null,
+   "raw_path": null,
+   "licence": null,
+   "limitations": [
+    "AIS positions are self-reported and unauthenticated.",
+    "A reception gap can reflect receiver coverage rather than transponder state.",
+    "Synthetic exercise record. Does not represent a real vessel, asset or event."
+   ],
+   "synthetic": true,
+   "origin": "synthetic",
+   "id": "mar-ev-ais-a",
+   "title": "AIS track \u00b7 SYN VESSEL ALPHA \u00b7 feed A (terrestrial)",
+   "source": "synthetic-terrestrial-ais-a",
+   "source_type": "ais",
+   "kind": "ais_track",
+   "observed_at": "2026-03-14T02:00:00Z",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -7.4,
+      51.6
+     ],
+     [
+      -7.272,
+      51.6004
+     ],
+     [
+      -7.144,
+      51.6008
+     ],
+     [
+      -6.6747,
+      51.6023
+     ],
+     [
+      -6.632,
+      51.6024
+     ],
+     [
+      -6.504,
+      51.6028
+     ],
+     [
+      -6.376,
+      51.6032
+     ],
+     [
+      -6.248,
+      51.6036
+     ]
+    ]
+   }
+  },
+  {
+   "product_id": null,
+   "source_url": null,
+   "available_at": "2026-03-14T05:52:00Z",
+   "retrieved_at": "2026-03-14T05:55:00Z",
+   "coverage": null,
+   "attributes": {
+    "asset_id": "SYN-CABLE-SC-A",
+    "alarm": "optical_loss_increase",
+    "loss_delta_db": 3.2,
+    "location_status": "not localised at time of report"
+   },
+   "provenance": {
+    "original_source": "Synthetic cable operator network operations centre",
+    "publishing_organisation": "Synthetic cable operator",
+    "upstream_datasets": [],
+    "derived_from": [],
+    "measurement_method": "Line-terminal optical power monitoring",
+    "shared_dependencies": []
+   },
+   "authentication": "unknown",
+   "sha256": null,
+   "raw_path": null,
+   "licence": null,
+   "limitations": [
+    "Alarm indicates degradation somewhere on the segment; it does not establish cause.",
+    "Synthetic exercise record. Does not represent a real vessel, asset or event."
+   ],
+   "synthetic": true,
+   "origin": "synthetic",
+   "id": "mar-ev-operator-alarm",
+   "title": "Operator alarm \u00b7 optical loss increase on SYN-CABLE SC-A",
+   "source": "synthetic-cable-operator-noc",
+   "source_type": "incident_report",
+   "kind": "infrastructure_incident_report",
+   "observed_at": "2026-03-14T05:31:00Z",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -6.95,
+      51.98
+     ],
+     [
+      -6.7,
+      51.86
+     ],
+     [
+      -6.45,
+      51.74
+     ],
+     [
+      -6.2,
+      51.62
+     ],
+     [
+      -5.95,
+      51.5
+     ]
+    ]
+   }
+  },
+  {
+   "product_id": "SYNTHETIC-S1A_IW_GRDH_20260314T061432-DET",
+   "source_url": null,
+   "available_at": "2026-03-14T08:41:00Z",
+   "retrieved_at": "2026-03-14T08:47:00Z",
+   "coverage": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -7.9,
+       52.45
+      ],
+      [
+       -5.3,
+       52.15
+      ],
+      [
+       -5.75,
+       50.95
+      ],
+      [
+       -8.3,
+       51.25
+      ],
+      [
+       -7.9,
+       52.45
+      ]
+     ]
+    ]
+   },
+   "attributes": {
+    "detection_id": "D-0614-07",
+    "estimated_length_m": 45,
+    "length_uncertainty_m": 20,
+    "mode": "IW",
+    "polarisation": "VV+VH",
+    "ais_correlation_window": "\u00b110 min, 5 km",
+    "acquisition_to_availability_hours": 2.44
+   },
+   "provenance": {
+    "original_source": "Sentinel-1A C-band SAR (synthetic product identifier)",
+    "publishing_organisation": "Synthetic detection processor",
+    "upstream_datasets": [
+     "SYNTHETIC-S1A_IW_GRDH_20260314T061432"
+    ],
+    "derived_from": [],
+    "measurement_method": "CFAR ship detection on SAR backscatter",
+    "shared_dependencies": []
+   },
+   "authentication": "unknown",
+   "sha256": null,
+   "raw_path": null,
+   "licence": null,
+   "limitations": [
+    "Single snapshot at acquisition time. Sentinel-1 does not provide continuous monitoring.",
+    "Derived detection became available about 2.4 h after acquisition.",
+    "SAR detections can include false alarms from sea clutter or azimuth ambiguities.",
+    "Absence of an AIS match does not establish intent or wrongdoing.",
+    "Synthetic exercise record. Does not represent a real vessel, asset or event."
+   ],
+   "synthetic": true,
+   "origin": "synthetic",
+   "id": "mar-ev-s1-det-0614",
+   "title": "Sentinel-1 derived detection D-0614-07 \u00b7 no AIS match",
+   "source": "synthetic-sar-detection-processor",
+   "source_type": "satellite_observation",
+   "kind": "sar_vessel_detection",
+   "observed_at": "2026-03-14T06:14:32Z",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -6.49,
+     51.783
+    ]
+   }
+  }
+ ],
+ "evidence_additional": [
+  {
+   "product_id": null,
+   "source_url": null,
+   "available_at": "2026-03-14T10:20:00Z",
+   "retrieved_at": "2026-03-14T10:24:00Z",
+   "coverage": null,
+   "attributes": {
+    "vessel_name": "SYN VESSEL ALPHA",
+    "mmsi": "SYN-000000001",
+    "feed": "B (satellite AIS)",
+    "observation_window": [
+     "2026-03-14T02:00:00Z",
+     "2026-03-14T06:30:00Z"
+    ],
+    "positions": [
+     {
+      "t": "2026-03-14T02:00:00Z",
+      "lon": -7.4,
+      "lat": 51.6,
+      "sog_kn": 9.5
+     },
+     {
+      "t": "2026-03-14T02:30:00Z",
+      "lon": -7.272,
+      "lat": 51.6004,
+      "sog_kn": 9.55
+     },
+     {
+      "t": "2026-03-14T03:00:00Z",
+      "lon": -7.144,
+      "lat": 51.6008,
+      "sog_kn": 9.5
+     },
+     {
+      "t": "2026-03-14T03:30:00Z",
+      "lon": -7.016,
+      "lat": 51.6012,
+      "sog_kn": 9.55
+     },
+     {
+      "t": "2026-03-14T04:00:00Z",
+      "lon": -6.888,
+      "lat": 51.6016,
+      "sog_kn": 9.5
+     },
+     {
+      "t": "2026-03-14T04:30:00Z",
+      "lon": -6.76,
+      "lat": 51.602,
+      "sog_kn": 9.55
+     },
+     {
+      "t": "2026-03-14T05:00:00Z",
+      "lon": -6.632,
+      "lat": 51.6024,
+      "sog_kn": 9.5
+     },
+     {
+      "t": "2026-03-14T05:30:00Z",
+      "lon": -6.504,
+      "lat": 51.6028,
+      "sog_kn": 9.55
+     },
+     {
+      "t": "2026-03-14T06:00:00Z",
+      "lon": -6.376,
+      "lat": 51.6032,
+      "sog_kn": 9.5
+     },
+     {
+      "t": "2026-03-14T06:30:00Z",
+      "lon": -6.248,
+      "lat": 51.6036,
+      "sog_kn": 9.55
+     }
+    ],
+    "reception_gaps": [],
+    "nearest_position_to_detection_km": 20.6
+   },
+   "provenance": {
+    "original_source": "AIS transponder self-report (SYN VESSEL ALPHA)",
+    "publishing_organisation": "Synthetic satellite AIS provider B",
+    "upstream_datasets": [],
+    "derived_from": [],
+    "measurement_method": "Space-based AIS reception",
+    "shared_dependencies": [
+     "transponder:SYN-000000001"
+    ]
+   },
+   "authentication": "unknown",
+   "sha256": null,
+   "raw_path": null,
+   "licence": null,
+   "limitations": [
+    "Relays the same self-reported transponder messages as feed A. It corroborates reception, not position accuracy.",
+    "Delivered about 4 h after the observation window.",
+    "Synthetic exercise record. Does not represent a real vessel, asset or event."
+   ],
+   "synthetic": true,
+   "origin": "synthetic",
+   "id": "mar-ev-ais-b",
+   "title": "AIS track \u00b7 SYN VESSEL ALPHA \u00b7 feed B (satellite AIS)",
+   "source": "synthetic-satellite-ais-b",
+   "source_type": "ais",
+   "kind": "ais_track",
+   "observed_at": "2026-03-14T02:00:00Z",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -7.4,
+      51.6
+     ],
+     [
+      -7.272,
+      51.6004
+     ],
+     [
+      -7.144,
+      51.6008
+     ],
+     [
+      -7.016,
+      51.6012
+     ],
+     [
+      -6.888,
+      51.6016
+     ],
+     [
+      -6.76,
+      51.602
+     ],
+     [
+      -6.632,
+      51.6024
+     ],
+     [
+      -6.504,
+      51.6028
+     ],
+     [
+      -6.376,
+      51.6032
+     ],
+     [
+      -6.248,
+      51.6036
+     ]
+    ]
+   }
+  },
+  {
+   "product_id": null,
+   "source_url": null,
+   "available_at": "2026-03-14T10:12:00Z",
+   "retrieved_at": "2026-03-14T10:14:00Z",
+   "coverage": null,
+   "attributes": {
+    "asset_id": "SYN-CABLE-SC-A",
+    "chainage_km": 38,
+    "uncertainty_km": 1.5,
+    "method": "OTDR"
+   },
+   "provenance": {
+    "original_source": "Synthetic cable operator network operations centre",
+    "publishing_organisation": "Synthetic cable operator",
+    "upstream_datasets": [],
+    "derived_from": [],
+    "measurement_method": "Optical time-domain reflectometry",
+    "shared_dependencies": []
+   },
+   "authentication": "unknown",
+   "sha256": null,
+   "raw_path": null,
+   "licence": null,
+   "limitations": [
+    "Localises the optical fault along the cable. It does not establish cause or timing of damage.",
+    "Synthetic exercise record. Does not represent a real vessel, asset or event."
+   ],
+   "synthetic": true,
+   "origin": "synthetic",
+   "id": "mar-ev-operator-fault-loc",
+   "title": "Operator fault localisation \u00b7 km 38 \u00b1 1.5 on SC-A",
+   "source": "synthetic-cable-operator-noc",
+   "source_type": "incident_report",
+   "kind": "infrastructure_fault_localisation",
+   "observed_at": "2026-03-14T10:05:00Z",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -6.512,
+     51.77
+    ]
+   }
+  }
+ ],
+ "decisions": [
+  {
+   "id": "mar-dec-1",
+   "supersedes": null,
+   "recorded_at": "{{now}}",
+   "inputs": {
+    "incident_id": "synthetic-celtic-sea-cable-review",
+    "objective": "Select a proportionate review action for a cable anomaly with unresolved surveillance discrepancies",
+    "decision_time": "2026-03-14T09:00:00Z",
+    "candidates": [
+     {
+      "id": "routine-monitoring",
+      "name": "Continue routine monitoring",
+      "kind": "monitoring",
+      "description": "No additional action beyond scheduled surveillance."
+     },
+     {
+      "id": "analyst-review",
+      "name": "Request analyst review of surveillance discrepancy",
+      "kind": "review",
+      "description": "Human analyst reviews the AIS gap and unmatched radar detection."
+     },
+     {
+      "id": "authority-referral",
+      "name": "Refer to national maritime authority for review",
+      "kind": "escalation",
+      "description": "Refer the incident package for authority review. Not an attribution or enforcement request."
+     },
+     {
+      "id": "additional-acquisition",
+      "name": "Request additional satellite acquisition",
+      "kind": "tasking",
+      "description": "Request a further SAR or optical acquisition over segment SC-A."
+     }
+    ],
+    "resources": [
+     "Duty maritime analyst (exercise)"
+    ],
+    "constraints": [
+     "Fixture policy: referral requires a spatially localised anomaly.",
+     "Unmatched radar detections are not treated as evidence of intent.",
+     "No interdiction or enforcement action is within scope."
+    ],
+    "policy_id": "maritime-review-fixture",
+    "policy_version": "0.1-mock",
+    "assessments": {
+     "ais-continuity": {
+      "claim_id": "synthetic-celtic-sea-cable-review:ais-continuity",
+      "status": "unresolved_discrepancy",
+      "policy_version": "maritime-review-fixture-0.1",
+      "reasons": [
+       "AIS_RECEPTION_GAP_SINGLE_FEED"
+      ],
+      "evidence_ids": [
+       "mar-ev-ais-a"
+      ],
+      "findings": [
+       {
+        "evidence_id": "mar-ev-ais-a",
+        "status": "unresolved_discrepancy",
+        "age_hours": 2.5,
+        "reasons": [
+         "AIS_RECEPTION_GAP_SINGLE_FEED"
+        ]
+       }
+      ],
+      "limitations": [
+       "A single feed cannot distinguish receiver coverage from transponder state.",
+       "Fixture assessment authored for demonstration; not produced by EIP."
+      ],
+      "synthetic": true,
+      "assessment_mode": "decision_time",
+      "temporal_context": {
+       "assessment_mode": "decision_time",
+       "claimed_at": "2026-03-14T09:00:00Z",
+       "decision_time": "2026-03-14T09:00:00Z",
+       "assessed_at": "2026-03-14T09:00:00Z",
+       "excluded_not_available_ids": [],
+       "unknown_availability_ids": []
+      },
+      "independence": {
+       "status": "single_source",
+       "assessed_source_count": 1,
+       "independent_group_count": 1,
+       "correlated_groups": [
+        [
+         "mar-ev-ais-a"
+        ]
+       ],
+       "shared_dependencies": [],
+       "notes": [
+        "Single evidence source assessed."
+       ]
+      },
+      "traceability": {
+       "policy_id": "maritime-review-fixture",
+       "policy_version": "maritime-review-fixture-0.1",
+       "input_fingerprint": "fixture-not-computed",
+       "assessed_at": "2026-03-14T09:00:00Z"
+      }
+     },
+     "radar-ais-correlation": {
+      "claim_id": "synthetic-celtic-sea-cable-review:radar-ais-correlation",
+      "status": "unresolved_discrepancy",
+      "policy_version": "maritime-review-fixture-0.1",
+      "reasons": [
+       "SAR_DETECTION_WITHOUT_AIS_MATCH"
+      ],
+      "evidence_ids": [
+       "mar-ev-s1-det-0614",
+       "mar-ev-ais-a"
+      ],
+      "findings": [
+       {
+        "evidence_id": "mar-ev-s1-det-0614",
+        "status": "unresolved_discrepancy",
+        "age_hours": 2.76,
+        "reasons": [
+         "SAR_DETECTION_WITHOUT_AIS_MATCH"
+        ]
+       },
+       {
+        "evidence_id": "mar-ev-ais-a",
+        "status": "contextual",
+        "age_hours": 2.5,
+        "reasons": [
+         "NO_AIS_POSITION_WITHIN_CORRELATION_WINDOW"
+        ]
+       }
+      ],
+      "limitations": [
+       "Detection may be a false alarm.",
+       "Fixture assessment authored for demonstration; not produced by EIP."
+      ],
+      "synthetic": true,
+      "assessment_mode": "decision_time",
+      "temporal_context": {
+       "assessment_mode": "decision_time",
+       "claimed_at": "2026-03-14T09:00:00Z",
+       "decision_time": "2026-03-14T09:00:00Z",
+       "assessed_at": "2026-03-14T09:00:00Z",
+       "excluded_not_available_ids": [],
+       "unknown_availability_ids": []
+      },
+      "independence": {
+       "status": "distinct_declared_sources",
+       "assessed_source_count": 2,
+       "independent_group_count": 2,
+       "correlated_groups": [
+        [
+         "mar-ev-s1-det-0614"
+        ],
+        [
+         "mar-ev-ais-a"
+        ]
+       ],
+       "shared_dependencies": [],
+       "notes": [
+        "Undeclared correlations cannot be ruled out."
+       ]
+      },
+      "traceability": {
+       "policy_id": "maritime-review-fixture",
+       "policy_version": "maritime-review-fixture-0.1",
+       "input_fingerprint": "fixture-not-computed",
+       "assessed_at": "2026-03-14T09:00:00Z"
+      }
+     },
+     "infrastructure-anomaly": {
+      "claim_id": "synthetic-celtic-sea-cable-review:infrastructure-anomaly",
+      "status": "insufficient_evidence",
+      "policy_version": "maritime-review-fixture-0.1",
+      "reasons": [
+       "FAULT_NOT_LOCALISED"
+      ],
+      "evidence_ids": [
+       "mar-ev-operator-alarm"
+      ],
+      "findings": [
+       {
+        "evidence_id": "mar-ev-operator-alarm",
+        "status": "insufficient_evidence",
+        "age_hours": 3.48,
+        "reasons": [
+         "FAULT_NOT_LOCALISED"
+        ]
+       }
+      ],
+      "limitations": [
+       "Fault position along the 87 km segment is unknown.",
+       "Fixture assessment authored for demonstration; not produced by EIP."
+      ],
+      "synthetic": true,
+      "assessment_mode": "decision_time",
+      "temporal_context": {
+       "assessment_mode": "decision_time",
+       "claimed_at": "2026-03-14T09:00:00Z",
+       "decision_time": "2026-03-14T09:00:00Z",
+       "assessed_at": "2026-03-14T09:00:00Z",
+       "excluded_not_available_ids": [],
+       "unknown_availability_ids": []
+      },
+      "independence": {
+       "status": "single_source",
+       "assessed_source_count": 1,
+       "independent_group_count": 1,
+       "correlated_groups": [
+        [
+         "mar-ev-operator-alarm"
+        ]
+       ],
+       "shared_dependencies": [],
+       "notes": [
+        "Single evidence source assessed."
+       ]
+      },
+      "traceability": {
+       "policy_id": "maritime-review-fixture",
+       "policy_version": "maritime-review-fixture-0.1",
+       "input_fingerprint": "fixture-not-computed",
+       "assessed_at": "2026-03-14T09:00:00Z"
+      }
+     }
+    }
+   },
+   "outcome": {
+    "status": "human_review",
+    "proposed_action_id": "analyst-review",
+    "supporting_evidence_ids": [
+     "mar-ev-ais-a",
+     "mar-ev-operator-alarm",
+     "mar-ev-s1-det-0614"
+    ],
+    "excluded_actions": {
+     "authority-referral": "An unmatched radar detection and a single-feed AIS gap do not establish vessel activity at the cable. The fault is not localised.",
+     "routine-monitoring": "An unresolved surveillance discrepancy coincides in time with an infrastructure alarm.",
+     "additional-acquisition": "No acquisition opportunity before 18:00Z in this fixture. It would not resolve the existing discrepancy."
+    },
+    "unresolved_uncertainties": [
+     "Whether detection D-0614-07 is a vessel or a false alarm.",
+     "Whether the feed A gap reflects receiver coverage or transponder state.",
+     "Where the optical fault lies along segment SC-A."
+    ],
+    "missing_information": [
+     "Independent AIS coverage for 03:05\u201304:45Z",
+     "Operator fault localisation",
+     "Any cooperative report matching detection D-0614-07"
+    ],
+    "reassessment_conditions": [
+     "A second AIS feed is received",
+     "The operator localises the fault",
+     "A new SAR or optical acquisition covers segment SC-A"
+    ],
+    "rationale": "The radar detection has no correlated AIS record, and the AIS gap is seen by one feed only. Neither is explained, and both coincide with an infrastructure alarm. A human analyst should review the discrepancy before any referral."
+   },
+   "report_ids": [],
+   "evidence_ids": [
+    "mar-ev-ais-a",
+    "mar-ev-operator-alarm",
+    "mar-ev-s1-det-0614"
+   ]
+  },
+  {
+   "id": "mar-dec-2",
+   "supersedes": "mar-dec-1",
+   "recorded_at": "{{now}}",
+   "inputs": {
+    "incident_id": "synthetic-celtic-sea-cable-review",
+    "objective": "Select a proportionate review action for a cable anomaly with unresolved surveillance discrepancies",
+    "decision_time": "2026-03-14T10:30:00Z",
+    "candidates": [
+     {
+      "id": "routine-monitoring",
+      "name": "Continue routine monitoring",
+      "kind": "monitoring",
+      "description": "No additional action beyond scheduled surveillance."
+     },
+     {
+      "id": "analyst-review",
+      "name": "Request analyst review of surveillance discrepancy",
+      "kind": "review",
+      "description": "Human analyst reviews the AIS gap and unmatched radar detection."
+     },
+     {
+      "id": "authority-referral",
+      "name": "Refer to national maritime authority for review",
+      "kind": "escalation",
+      "description": "Refer the incident package for authority review. Not an attribution or enforcement request."
+     },
+     {
+      "id": "additional-acquisition",
+      "name": "Request additional satellite acquisition",
+      "kind": "tasking",
+      "description": "Request a further SAR or optical acquisition over segment SC-A."
+     }
+    ],
+    "resources": [
+     "Duty maritime analyst (exercise)"
+    ],
+    "constraints": [
+     "Fixture policy: referral requires a spatially localised anomaly.",
+     "Unmatched radar detections are not treated as evidence of intent.",
+     "No interdiction or enforcement action is within scope."
+    ],
+    "policy_id": "maritime-review-fixture",
+    "policy_version": "0.1-mock",
+    "assessments": {
+     "ais-continuity": {
+      "claim_id": "synthetic-celtic-sea-cable-review:ais-continuity",
+      "status": "discrepancy_explained",
+      "policy_version": "maritime-review-fixture-0.1",
+      "reasons": [
+       "GAP_COVERED_BY_SECOND_FEED",
+       "SHARED_TRANSPONDER_SOURCE"
+      ],
+      "evidence_ids": [
+       "mar-ev-ais-a",
+       "mar-ev-ais-b"
+      ],
+      "findings": [
+       {
+        "evidence_id": "mar-ev-ais-a",
+        "status": "consistent",
+        "age_hours": 4.0,
+        "reasons": [
+         "AIS_RECEPTION_GAP_SINGLE_FEED"
+        ]
+       },
+       {
+        "evidence_id": "mar-ev-ais-b",
+        "status": "consistent",
+        "age_hours": 4.0,
+        "reasons": [
+         "GAP_COVERED_BY_SECOND_FEED"
+        ]
+       }
+      ],
+      "limitations": [
+       "Feed agreement does not authenticate the transponder's reported position.",
+       "Fixture assessment authored for demonstration; not produced by EIP."
+      ],
+      "synthetic": true,
+      "assessment_mode": "decision_time",
+      "temporal_context": {
+       "assessment_mode": "decision_time",
+       "claimed_at": "2026-03-14T10:30:00Z",
+       "decision_time": "2026-03-14T10:30:00Z",
+       "assessed_at": "2026-03-14T10:30:00Z",
+       "excluded_not_available_ids": [],
+       "unknown_availability_ids": []
+      },
+      "independence": {
+       "status": "shared_dependencies_detected",
+       "assessed_source_count": 2,
+       "independent_group_count": 1,
+       "correlated_groups": [
+        [
+         "mar-ev-ais-a",
+         "mar-ev-ais-b"
+        ]
+       ],
+       "shared_dependencies": [
+        "transponder:SYN-000000001"
+       ],
+       "notes": [
+        "Both feeds relay the same self-reported transponder messages. They corroborate reception, not position accuracy."
+       ]
+      },
+      "traceability": {
+       "policy_id": "maritime-review-fixture",
+       "policy_version": "maritime-review-fixture-0.1",
+       "input_fingerprint": "fixture-not-computed",
+       "assessed_at": "2026-03-14T10:30:00Z"
+      }
+     },
+     "radar-ais-correlation": {
+      "claim_id": "synthetic-celtic-sea-cable-review:radar-ais-correlation",
+      "status": "unresolved_discrepancy",
+      "policy_version": "maritime-review-fixture-0.1",
+      "reasons": [
+       "SAR_DETECTION_WITHOUT_AIS_MATCH",
+       "NO_MATCH_IN_SECOND_FEED"
+      ],
+      "evidence_ids": [
+       "mar-ev-s1-det-0614",
+       "mar-ev-ais-a",
+       "mar-ev-ais-b"
+      ],
+      "findings": [
+       {
+        "evidence_id": "mar-ev-s1-det-0614",
+        "status": "unresolved_discrepancy",
+        "age_hours": 4.26,
+        "reasons": [
+         "SAR_DETECTION_WITHOUT_AIS_MATCH"
+        ]
+       },
+       {
+        "evidence_id": "mar-ev-ais-a",
+        "status": "contextual",
+        "age_hours": 4.0,
+        "reasons": [
+         "NO_AIS_POSITION_WITHIN_CORRELATION_WINDOW"
+        ]
+       },
+       {
+        "evidence_id": "mar-ev-ais-b",
+        "status": "contextual",
+        "age_hours": 4.0,
+        "reasons": [
+         "NEAREST_AIS_POSITION_20_6_KM"
+        ]
+       }
+      ],
+      "limitations": [
+       "Detection may still be a false alarm.",
+       "Fixture assessment authored for demonstration; not produced by EIP."
+      ],
+      "synthetic": true,
+      "assessment_mode": "decision_time",
+      "temporal_context": {
+       "assessment_mode": "decision_time",
+       "claimed_at": "2026-03-14T10:30:00Z",
+       "decision_time": "2026-03-14T10:30:00Z",
+       "assessed_at": "2026-03-14T10:30:00Z",
+       "excluded_not_available_ids": [],
+       "unknown_availability_ids": []
+      },
+      "independence": {
+       "status": "shared_dependencies_detected",
+       "assessed_source_count": 3,
+       "independent_group_count": 2,
+       "correlated_groups": [
+        [
+         "mar-ev-s1-det-0614"
+        ],
+        [
+         "mar-ev-ais-a",
+         "mar-ev-ais-b"
+        ]
+       ],
+       "shared_dependencies": [
+        "transponder:SYN-000000001"
+       ],
+       "notes": [
+        "Both feeds relay the same self-reported transponder messages. They corroborate reception, not position accuracy."
+       ]
+      },
+      "traceability": {
+       "policy_id": "maritime-review-fixture",
+       "policy_version": "maritime-review-fixture-0.1",
+       "input_fingerprint": "fixture-not-computed",
+       "assessed_at": "2026-03-14T10:30:00Z"
+      }
+     },
+     "infrastructure-anomaly": {
+      "claim_id": "synthetic-celtic-sea-cable-review:infrastructure-anomaly",
+      "status": "spatial_temporal_coincidence",
+      "policy_version": "maritime-review-fixture-0.1",
+      "reasons": [
+       "DETECTION_WITHIN_2KM_OF_LOCALISED_FAULT",
+       "DETECTION_43_MIN_AFTER_ALARM"
+      ],
+      "evidence_ids": [
+       "mar-ev-operator-alarm",
+       "mar-ev-operator-fault-loc",
+       "mar-ev-s1-det-0614"
+      ],
+      "findings": [
+       {
+        "evidence_id": "mar-ev-operator-alarm",
+        "status": "consistent",
+        "age_hours": 4.98,
+        "reasons": [
+         "ALARM_PRECEDES_DETECTION"
+        ]
+       },
+       {
+        "evidence_id": "mar-ev-operator-fault-loc",
+        "status": "consistent",
+        "age_hours": 0.42,
+        "reasons": [
+         "FAULT_LOCALISED_KM_38"
+        ]
+       },
+       {
+        "evidence_id": "mar-ev-s1-det-0614",
+        "status": "coincident",
+        "age_hours": 4.26,
+        "reasons": [
+         "DETECTION_WITHIN_2KM_OF_LOCALISED_FAULT"
+        ]
+       }
+      ],
+      "limitations": [
+       "Coincidence in space and time does not establish causation.",
+       "Fixture assessment authored for demonstration; not produced by EIP."
+      ],
+      "synthetic": true,
+      "assessment_mode": "decision_time",
+      "temporal_context": {
+       "assessment_mode": "decision_time",
+       "claimed_at": "2026-03-14T10:30:00Z",
+       "decision_time": "2026-03-14T10:30:00Z",
+       "assessed_at": "2026-03-14T10:30:00Z",
+       "excluded_not_available_ids": [],
+       "unknown_availability_ids": []
+      },
+      "independence": {
+       "status": "distinct_declared_sources",
+       "assessed_source_count": 2,
+       "independent_group_count": 2,
+       "correlated_groups": [
+        [
+         "mar-ev-operator-alarm"
+        ],
+        [
+         "mar-ev-s1-det-0614"
+        ]
+       ],
+       "shared_dependencies": [],
+       "notes": [
+        "Undeclared correlations cannot be ruled out."
+       ]
+      },
+      "traceability": {
+       "policy_id": "maritime-review-fixture",
+       "policy_version": "maritime-review-fixture-0.1",
+       "input_fingerprint": "fixture-not-computed",
+       "assessed_at": "2026-03-14T10:30:00Z"
+      }
+     }
+    }
+   },
+   "outcome": {
+    "status": "human_review",
+    "proposed_action_id": "authority-referral",
+    "supporting_evidence_ids": [
+     "mar-ev-ais-b",
+     "mar-ev-operator-fault-loc",
+     "mar-ev-s1-det-0614"
+    ],
+    "excluded_actions": {
+     "routine-monitoring": "An unmatched detection lies about 2 km from a localised infrastructure fault.",
+     "analyst-review": "Analyst findings are included in the referral package. Review alone does not address a localised anomaly.",
+     "additional-acquisition": "Can be requested by the reviewing authority. It does not replace referral."
+    },
+    "unresolved_uncertainties": [
+     "Identity and nature of detection D-0614-07.",
+     "Whether any vessel interacted with segment SC-A.",
+     "Cause of the optical-loss increase."
+    ],
+    "missing_information": [
+     "Identification of detection D-0614-07",
+     "Seabed survey of km 37\u201339"
+    ],
+    "reassessment_conditions": [
+     "Authority review outcome is recorded",
+     "Detection D-0614-07 is identified",
+     "Further SAR acquisition or patrol observation"
+    ],
+    "rationale": "Feed B covers the feed A gap, so the gap is explained by receiver coverage rather than a disabled transponder. The radar detection still has no AIS match in either feed. It lies about 2 km from the operator-localised fault, 43 minutes after the alarm. That coincidence warrants referral for authority review. It does not attribute cause or establish intent."
+   },
+   "report_ids": [],
+   "evidence_ids": [
+    "mar-ev-ais-a",
+    "mar-ev-operator-alarm",
+    "mar-ev-s1-det-0614",
+    "mar-ev-ais-b",
+    "mar-ev-operator-fault-loc"
+   ]
+  }
+ ],
+ "relations": {
+  "mar-dec-1": {
+   "radar-ais-correlation": [
+    {
+     "evidence_id": "mar-ev-ais-a",
+     "relation": "contradicts",
+     "note": "Feed A reports no vessel within 5 km of the detection at acquisition time."
+    }
+   ]
+  },
+  "mar-dec-2": {
+   "ais-continuity": [
+    {
+     "evidence_id": "mar-ev-ais-b",
+     "relation": "explains",
+     "note": "Feed B positions fill the 03:05\u201304:45Z feed A gap at steady transit speed."
+    }
+   ],
+   "radar-ais-correlation": [
+    {
+     "evidence_id": "mar-ev-ais-a",
+     "relation": "contradicts",
+     "note": "No feed A position near the detection."
+    },
+    {
+     "evidence_id": "mar-ev-ais-b",
+     "relation": "contradicts",
+     "note": "Nearest feed B position is 20.6 km away."
+    }
+   ],
+   "infrastructure-anomaly": [
+    {
+     "evidence_id": "mar-ev-operator-fault-loc",
+     "relation": "supports",
+     "note": "Fault localised about 2 km from the detection."
+    },
+    {
+     "evidence_id": "mar-ev-s1-det-0614",
+     "relation": "contextual",
+     "note": "Detection acquired 43 min after the alarm."
+    }
+   ]
+  }
+ },
+ "graphs": {
+  "mar-dec-2": {
+   "ais-continuity": {
+    "independence_status": "shared_dependencies_detected",
+    "independent_group_count": 1,
+    "assessed_source_count": 2,
+    "nodes": [
+     {
+      "id": "src:transponder",
+      "node_type": "original_source",
+      "label": "AIS transponder self-report",
+      "subtitle": "SYN VESSEL ALPHA",
+      "status": null,
+      "relation_role": null,
+      "authentication": null,
+      "freshness": null,
+      "independence_group": null,
+      "synthetic": true,
+      "observed_at": null,
+      "available_at": null,
+      "retrieved_at": null,
+      "age_hours": null,
+      "reasons": [],
+      "limitations": [],
+      "metadata": {}
+     },
+     {
+      "id": "pub:ais-a",
+      "node_type": "publisher",
+      "label": "Synthetic terrestrial AIS network A",
+      "subtitle": null,
+      "status": null,
+      "relation_role": null,
+      "authentication": null,
+      "freshness": null,
+      "independence_group": null,
+      "synthetic": true,
+      "observed_at": null,
+      "available_at": null,
+      "retrieved_at": null,
+      "age_hours": null,
+      "reasons": [],
+      "limitations": [],
+      "metadata": {}
+     },
+     {
+      "id": "pub:ais-b",
+      "node_type": "publisher",
+      "label": "Synthetic satellite AIS provider B",
+      "subtitle": null,
+      "status": null,
+      "relation_role": null,
+      "authentication": null,
+      "freshness": null,
+      "independence_group": null,
+      "synthetic": true,
+      "observed_at": null,
+      "available_at": null,
+      "retrieved_at": null,
+      "age_hours": null,
+      "reasons": [],
+      "limitations": [],
+      "metadata": {}
+     },
+     {
+      "id": "dep:transponder",
+      "node_type": "upstream_dependency",
+      "label": "transponder:SYN-000000001",
+      "subtitle": "Shared dependency",
+      "status": null,
+      "relation_role": null,
+      "authentication": null,
+      "freshness": null,
+      "independence_group": null,
+      "synthetic": true,
+      "observed_at": null,
+      "available_at": null,
+      "retrieved_at": null,
+      "age_hours": null,
+      "reasons": [],
+      "limitations": [],
+      "metadata": {}
+     },
+     {
+      "id": "ev:mar-ev-ais-a",
+      "node_type": "evidence",
+      "label": "AIS feed A",
+      "subtitle": "ais_track",
+      "status": "consistent",
+      "relation_role": "supporting",
+      "authentication": "unknown",
+      "freshness": "fresh",
+      "independence_group": 1,
+      "synthetic": true,
+      "observed_at": "2026-03-14T02:00:00Z",
+      "available_at": "2026-03-14T06:32:00Z",
+      "retrieved_at": "2026-03-14T06:35:00Z",
+      "age_hours": 4.0,
+      "reasons": [
+       "AIS_RECEPTION_GAP_SINGLE_FEED"
+      ],
+      "limitations": [],
+      "metadata": {}
+     },
+     {
+      "id": "ev:mar-ev-ais-b",
+      "node_type": "evidence",
+      "label": "AIS feed B",
+      "subtitle": "ais_track",
+      "status": "consistent",
+      "relation_role": "supporting",
+      "authentication": "unknown",
+      "freshness": "fresh",
+      "independence_group": 1,
+      "synthetic": true,
+      "observed_at": "2026-03-14T02:00:00Z",
+      "available_at": "2026-03-14T10:20:00Z",
+      "retrieved_at": "2026-03-14T10:24:00Z",
+      "age_hours": 4.0,
+      "reasons": [
+       "GAP_COVERED_BY_SECOND_FEED"
+      ],
+      "limitations": [],
+      "metadata": {}
+     },
+     {
+      "id": "claim:ais-continuity",
+      "node_type": "claim",
+      "label": "AIS continuity \u00b7 SYN VESSEL ALPHA",
+      "subtitle": "discrepancy_explained",
+      "status": "discrepancy_explained",
+      "relation_role": null,
+      "authentication": null,
+      "freshness": null,
+      "independence_group": null,
+      "synthetic": true,
+      "observed_at": "2026-03-14T10:30:00Z",
+      "available_at": null,
+      "retrieved_at": null,
+      "age_hours": null,
+      "reasons": [
+       "GAP_COVERED_BY_SECOND_FEED",
+       "SHARED_TRANSPONDER_SOURCE"
+      ],
+      "limitations": [],
+      "metadata": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "e1",
+      "source": "src:transponder",
+      "target": "ev:mar-ev-ais-a",
+      "relation": "original_source",
+      "label": "Original source",
+      "shared": true
+     },
+     {
+      "id": "e2",
+      "source": "src:transponder",
+      "target": "ev:mar-ev-ais-b",
+      "relation": "original_source",
+      "label": "Original source",
+      "shared": true
+     },
+     {
+      "id": "e3",
+      "source": "pub:ais-a",
+      "target": "ev:mar-ev-ais-a",
+      "relation": "published_by",
+      "label": "Published by",
+      "shared": false
+     },
+     {
+      "id": "e4",
+      "source": "pub:ais-b",
+      "target": "ev:mar-ev-ais-b",
+      "relation": "published_by",
+      "label": "Published by",
+      "shared": false
+     },
+     {
+      "id": "e5",
+      "source": "dep:transponder",
+      "target": "ev:mar-ev-ais-a",
+      "relation": "shared_dependency",
+      "label": "Shared dependency",
+      "shared": true
+     },
+     {
+      "id": "e6",
+      "source": "dep:transponder",
+      "target": "ev:mar-ev-ais-b",
+      "relation": "shared_dependency",
+      "label": "Shared dependency",
+      "shared": true
+     },
+     {
+      "id": "e7",
+      "source": "ev:mar-ev-ais-a",
+      "target": "claim:ais-continuity",
+      "relation": "supporting",
+      "label": "Consistent",
+      "shared": false
+     },
+     {
+      "id": "e8",
+      "source": "ev:mar-ev-ais-b",
+      "target": "claim:ais-continuity",
+      "relation": "supporting",
+      "label": "Consistent",
+      "shared": false
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,1203 @@
+{
+ "_meta": {
+  "classification": "mock_fixture_captured_from_backend",
+  "captured_from": "criticallink/app.py (FastAPI) on 2026-11-28 via POST /v1/decisions/evaluate and /reassess",
+  "note": "Recorded backend outputs replayed by the mock API. Placeholders are filled at runtime. Input fingerprints are from the capture run, not recomputed. This is not a decision engine."
+ },
+ "baseline": {
+  "id": "{{decision:self}}",
+  "supersedes": null,
+  "recorded_at": "{{now}}",
+  "inputs": {
+   "incident_id": "emsr860-leinster-replay",
+   "objective": "Shortlist a supply-staging corridor for verification",
+   "decision_time": "2026-01-28T12:00:00Z",
+   "candidates": [
+    {
+     "id": "kilkenny-aid",
+     "name": "Kilkenny supply to Wexford",
+     "geometry": {
+      "type": "LineString",
+      "coordinates": [
+       [
+        -7.2521,
+        52.6541
+       ],
+       [
+        -6.4633,
+        52.3369
+       ]
+      ]
+     },
+     "attributes": {
+      "staging_priority": 1,
+      "classification": "synthetic_illustrative_corridor",
+      "source_ref": "docker/init/008-emsr860-disaster-network.sql:69"
+     }
+    },
+    {
+     "id": "carlow-relay",
+     "name": "Carlow mutual-aid relay",
+     "geometry": {
+      "type": "LineString",
+      "coordinates": [
+       [
+        -6.9268,
+        52.8306
+       ],
+       [
+        -6.4633,
+        52.3369
+       ]
+      ]
+     },
+     "attributes": {
+      "staging_priority": 2,
+      "classification": "synthetic_illustrative_corridor",
+      "source_ref": "docker/init/008-emsr860-disaster-network.sql:78"
+     }
+    }
+   ],
+   "assessments": {
+    "kilkenny-aid": {
+     "claim_id": "emsr860-leinster-replay:kilkenny-aid",
+     "status": "insufficient_evidence",
+     "policy_version": "exercise-access-report-1",
+     "reasons": [
+      "NO_EVIDENCE"
+     ],
+     "evidence_ids": [],
+     "findings": [],
+     "limitations": [
+      "No evidence records were available for assessment.",
+      "Unverified reports cannot establish closure or safe passage."
+     ],
+     "synthetic": true,
+     "assessment_mode": "decision_time",
+     "temporal_context": {
+      "assessment_mode": "decision_time",
+      "claimed_at": "2026-01-28T12:00:00Z",
+      "decision_time": "2026-01-28T12:00:00Z",
+      "assessed_at": "{{now}}",
+      "excluded_not_available_ids": [],
+      "unknown_availability_ids": []
+     },
+     "independence": {
+      "status": "unknown",
+      "assessed_source_count": 0,
+      "independent_group_count": 0,
+      "correlated_groups": [],
+      "shared_dependencies": [],
+      "notes": [
+       "No evidence sources were provided for independence analysis."
+      ]
+     },
+     "traceability": {
+      "policy_id": "exercise-access-report",
+      "policy_version": "exercise-access-report-1",
+      "input_fingerprint": "1791313abc09963dbdbfa3032e5c85410c4f2a863a8018816038e931dc5d0962",
+      "assessed_at": "{{now}}"
+     }
+    },
+    "carlow-relay": {
+     "claim_id": "emsr860-leinster-replay:carlow-relay",
+     "status": "insufficient_evidence",
+     "policy_version": "exercise-access-report-1",
+     "reasons": [
+      "NO_EVIDENCE"
+     ],
+     "evidence_ids": [],
+     "findings": [],
+     "limitations": [
+      "No evidence records were available for assessment.",
+      "Unverified reports cannot establish closure or safe passage."
+     ],
+     "synthetic": true,
+     "assessment_mode": "decision_time",
+     "temporal_context": {
+      "assessment_mode": "decision_time",
+      "claimed_at": "2026-01-28T12:00:00Z",
+      "decision_time": "2026-01-28T12:00:00Z",
+      "assessed_at": "{{now}}",
+      "excluded_not_available_ids": [],
+      "unknown_availability_ids": []
+     },
+     "independence": {
+      "status": "unknown",
+      "assessed_source_count": 0,
+      "independent_group_count": 0,
+      "correlated_groups": [],
+      "shared_dependencies": [],
+      "notes": [
+       "No evidence sources were provided for independence analysis."
+      ]
+     },
+     "traceability": {
+      "policy_id": "exercise-access-report",
+      "policy_version": "exercise-access-report-1",
+      "input_fingerprint": "c37b5f2e3d30585fa58b9dd3c144ad0a1917a04d74c198da80f6ee5ef1d55c40",
+      "assessed_at": "{{now}}"
+     }
+    }
+   },
+   "resources": [
+    "Simulated staging hubs in Kilkenny and Carlow"
+   ],
+   "constraints": [
+    "Exercise staging priority orders candidate corridors.",
+    "Unverified restriction reports require human verification.",
+    "No dispatch is authorised by this exercise."
+   ],
+   "policy_id": "humanitarian-corridor-review",
+   "policy_version": "1"
+  },
+  "outcome": {
+   "status": "conditional",
+   "proposed_action_id": "kilkenny-aid",
+   "supporting_evidence_ids": [],
+   "excluded_actions": {},
+   "unresolved_uncertainties": [
+    "Physical accessibility remains unknown for every corridor."
+   ],
+   "missing_information": [
+    "Authoritative access status",
+    "Navigable road geometry",
+    "Confirmed staging capacity"
+   ],
+   "reassessment_conditions": [
+    "Receive verified access information or updated exercise reports."
+   ],
+   "rationale": "Compare alternatives in staging-priority order. Withhold candidates with a restriction requiring verification. Any shortlisted option requires human review."
+  },
+  "report_ids": []
+ },
+ "scripted": [
+  {
+   "reports": [
+    [
+     "kilkenny-aid",
+     "possible_access_restriction"
+    ]
+   ],
+   "record": {
+    "id": "{{decision:self}}",
+    "supersedes": "{{decision:parent}}",
+    "recorded_at": "{{now}}",
+    "inputs": {
+     "incident_id": "emsr860-leinster-replay",
+     "objective": "Shortlist a supply-staging corridor for verification",
+     "decision_time": "2026-01-28T12:10:00Z",
+     "candidates": [
+      {
+       "id": "kilkenny-aid",
+       "name": "Kilkenny supply to Wexford",
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          -7.2521,
+          52.6541
+         ],
+         [
+          -6.4633,
+          52.3369
+         ]
+        ]
+       },
+       "attributes": {
+        "staging_priority": 1,
+        "classification": "synthetic_illustrative_corridor",
+        "source_ref": "docker/init/008-emsr860-disaster-network.sql:69"
+       }
+      },
+      {
+       "id": "carlow-relay",
+       "name": "Carlow mutual-aid relay",
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          -6.9268,
+          52.8306
+         ],
+         [
+          -6.4633,
+          52.3369
+         ]
+        ]
+       },
+       "attributes": {
+        "staging_priority": 2,
+        "classification": "synthetic_illustrative_corridor",
+        "source_ref": "docker/init/008-emsr860-disaster-network.sql:78"
+       }
+      }
+     ],
+     "assessments": {
+      "kilkenny-aid": {
+       "claim_id": "emsr860-leinster-replay:kilkenny-aid",
+       "status": "verification_required",
+       "policy_version": "exercise-access-report-1",
+       "reasons": [
+        "UNVERIFIED_RESTRICTION_REPORTED"
+       ],
+       "evidence_ids": [
+        "{{report:0}}"
+       ],
+       "findings": [
+        {
+         "evidence_id": "{{report:0}}",
+         "status": "verification_required",
+         "age_hours": 0.1,
+         "reasons": [
+          "UNVERIFIED_RESTRICTION_REPORTED"
+         ]
+        }
+       ],
+       "limitations": [
+        "Unverified reports cannot establish closure or safe passage.",
+        "Evidence authenticity is unknown (unverified); SHA-256 checksums prove local byte integrity only.",
+        "Synthetic scenario availability clock. Report association and access are unverified."
+       ],
+       "synthetic": true,
+       "assessment_mode": "decision_time",
+       "temporal_context": {
+        "assessment_mode": "decision_time",
+        "claimed_at": "2026-01-28T12:10:00Z",
+        "decision_time": "2026-01-28T12:10:00Z",
+        "assessed_at": "{{now}}",
+        "excluded_not_available_ids": [],
+        "unknown_availability_ids": []
+       },
+       "independence": {
+        "status": "single_source",
+        "assessed_source_count": 1,
+        "independent_group_count": 1,
+        "correlated_groups": [
+         [
+          "{{report:0}}"
+         ]
+        ],
+        "shared_dependencies": [],
+        "notes": [
+         "Single evidence source assessed; corroboration independence does not apply."
+        ]
+       },
+       "traceability": {
+        "policy_id": "exercise-access-report",
+        "policy_version": "exercise-access-report-1",
+        "input_fingerprint": "13dafd7cdd777f96ea0cc050c7b90d67ba3d5ce88d5f11ba3d13d6a1f07ef113",
+        "assessed_at": "{{now}}"
+       }
+      },
+      "carlow-relay": {
+       "claim_id": "emsr860-leinster-replay:carlow-relay",
+       "status": "insufficient_evidence",
+       "policy_version": "exercise-access-report-1",
+       "reasons": [
+        "NO_EVIDENCE"
+       ],
+       "evidence_ids": [],
+       "findings": [],
+       "limitations": [
+        "No evidence records were available for assessment.",
+        "Unverified reports cannot establish closure or safe passage."
+       ],
+       "synthetic": true,
+       "assessment_mode": "decision_time",
+       "temporal_context": {
+        "assessment_mode": "decision_time",
+        "claimed_at": "2026-01-28T12:10:00Z",
+        "decision_time": "2026-01-28T12:10:00Z",
+        "assessed_at": "{{now}}",
+        "excluded_not_available_ids": [],
+        "unknown_availability_ids": []
+       },
+       "independence": {
+        "status": "unknown",
+        "assessed_source_count": 0,
+        "independent_group_count": 0,
+        "correlated_groups": [],
+        "shared_dependencies": [],
+        "notes": [
+         "No evidence sources were provided for independence analysis."
+        ]
+       },
+       "traceability": {
+        "policy_id": "exercise-access-report",
+        "policy_version": "exercise-access-report-1",
+        "input_fingerprint": "9287489dcaa8714d07fb18fdd90f13b23f2e099632d11a865d76cda357ad245b",
+        "assessed_at": "{{now}}"
+       }
+      }
+     },
+     "resources": [
+      "Simulated staging hubs in Kilkenny and Carlow"
+     ],
+     "constraints": [
+      "Exercise staging priority orders candidate corridors.",
+      "Unverified restriction reports require human verification.",
+      "No dispatch is authorised by this exercise."
+     ],
+     "policy_id": "humanitarian-corridor-review",
+     "policy_version": "1"
+    },
+    "outcome": {
+     "status": "human_review",
+     "proposed_action_id": "carlow-relay",
+     "supporting_evidence_ids": [
+      "{{report:0}}"
+     ],
+     "excluded_actions": {
+      "kilkenny-aid": "Hold from shortlist pending verification of an unverified restriction."
+     },
+     "unresolved_uncertainties": [
+      "Physical accessibility remains unknown for every corridor."
+     ],
+     "missing_information": [
+      "Authoritative access status",
+      "Navigable road geometry",
+      "Confirmed staging capacity"
+     ],
+     "reassessment_conditions": [
+      "Receive verified access information or updated exercise reports."
+     ],
+     "rationale": "Compare alternatives in staging-priority order. Withhold candidates with a restriction requiring verification. Any shortlisted option requires human review."
+    },
+    "report_ids": [
+     "{{report:0}}"
+    ]
+   }
+  },
+  {
+   "reports": [
+    [
+     "carlow-relay",
+     "possible_access_restriction"
+    ]
+   ],
+   "record": {
+    "id": "{{decision:self}}",
+    "supersedes": "{{decision:parent}}",
+    "recorded_at": "{{now}}",
+    "inputs": {
+     "incident_id": "emsr860-leinster-replay",
+     "objective": "Shortlist a supply-staging corridor for verification",
+     "decision_time": "2026-01-28T12:10:00Z",
+     "candidates": [
+      {
+       "id": "kilkenny-aid",
+       "name": "Kilkenny supply to Wexford",
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          -7.2521,
+          52.6541
+         ],
+         [
+          -6.4633,
+          52.3369
+         ]
+        ]
+       },
+       "attributes": {
+        "staging_priority": 1,
+        "classification": "synthetic_illustrative_corridor",
+        "source_ref": "docker/init/008-emsr860-disaster-network.sql:69"
+       }
+      },
+      {
+       "id": "carlow-relay",
+       "name": "Carlow mutual-aid relay",
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          -6.9268,
+          52.8306
+         ],
+         [
+          -6.4633,
+          52.3369
+         ]
+        ]
+       },
+       "attributes": {
+        "staging_priority": 2,
+        "classification": "synthetic_illustrative_corridor",
+        "source_ref": "docker/init/008-emsr860-disaster-network.sql:78"
+       }
+      }
+     ],
+     "assessments": {
+      "kilkenny-aid": {
+       "claim_id": "emsr860-leinster-replay:kilkenny-aid",
+       "status": "insufficient_evidence",
+       "policy_version": "exercise-access-report-1",
+       "reasons": [
+        "NO_EVIDENCE"
+       ],
+       "evidence_ids": [],
+       "findings": [],
+       "limitations": [
+        "No evidence records were available for assessment.",
+        "Unverified reports cannot establish closure or safe passage."
+       ],
+       "synthetic": true,
+       "assessment_mode": "decision_time",
+       "temporal_context": {
+        "assessment_mode": "decision_time",
+        "claimed_at": "2026-01-28T12:10:00Z",
+        "decision_time": "2026-01-28T12:10:00Z",
+        "assessed_at": "{{now}}",
+        "excluded_not_available_ids": [],
+        "unknown_availability_ids": []
+       },
+       "independence": {
+        "status": "unknown",
+        "assessed_source_count": 0,
+        "independent_group_count": 0,
+        "correlated_groups": [],
+        "shared_dependencies": [],
+        "notes": [
+         "No evidence sources were provided for independence analysis."
+        ]
+       },
+       "traceability": {
+        "policy_id": "exercise-access-report",
+        "policy_version": "exercise-access-report-1",
+        "input_fingerprint": "6ebaa34d0dd69df9df7aa601579d978aebfd645190f6798f3122d0b3fb6fb998",
+        "assessed_at": "{{now}}"
+       }
+      },
+      "carlow-relay": {
+       "claim_id": "emsr860-leinster-replay:carlow-relay",
+       "status": "verification_required",
+       "policy_version": "exercise-access-report-1",
+       "reasons": [
+        "UNVERIFIED_RESTRICTION_REPORTED"
+       ],
+       "evidence_ids": [
+        "{{report:0}}"
+       ],
+       "findings": [
+        {
+         "evidence_id": "{{report:0}}",
+         "status": "verification_required",
+         "age_hours": 0.116667,
+         "reasons": [
+          "UNVERIFIED_RESTRICTION_REPORTED"
+         ]
+        }
+       ],
+       "limitations": [
+        "Unverified reports cannot establish closure or safe passage.",
+        "Evidence authenticity is unknown (unverified); SHA-256 checksums prove local byte integrity only.",
+        "Synthetic scenario availability clock. Report association and access are unverified."
+       ],
+       "synthetic": true,
+       "assessment_mode": "decision_time",
+       "temporal_context": {
+        "assessment_mode": "decision_time",
+        "claimed_at": "2026-01-28T12:10:00Z",
+        "decision_time": "2026-01-28T12:10:00Z",
+        "assessed_at": "{{now}}",
+        "excluded_not_available_ids": [],
+        "unknown_availability_ids": []
+       },
+       "independence": {
+        "status": "single_source",
+        "assessed_source_count": 1,
+        "independent_group_count": 1,
+        "correlated_groups": [
+         [
+          "{{report:0}}"
+         ]
+        ],
+        "shared_dependencies": [],
+        "notes": [
+         "Single evidence source assessed; corroboration independence does not apply."
+        ]
+       },
+       "traceability": {
+        "policy_id": "exercise-access-report",
+        "policy_version": "exercise-access-report-1",
+        "input_fingerprint": "d9d1eb9f488c0d54e9b0575ecc252e0b77f605f22593ba285e867f889778ec4c",
+        "assessed_at": "{{now}}"
+       }
+      }
+     },
+     "resources": [
+      "Simulated staging hubs in Kilkenny and Carlow"
+     ],
+     "constraints": [
+      "Exercise staging priority orders candidate corridors.",
+      "Unverified restriction reports require human verification.",
+      "No dispatch is authorised by this exercise."
+     ],
+     "policy_id": "humanitarian-corridor-review",
+     "policy_version": "1"
+    },
+    "outcome": {
+     "status": "human_review",
+     "proposed_action_id": "kilkenny-aid",
+     "supporting_evidence_ids": [
+      "{{report:0}}"
+     ],
+     "excluded_actions": {
+      "carlow-relay": "Hold from shortlist pending verification of an unverified restriction."
+     },
+     "unresolved_uncertainties": [
+      "Physical accessibility remains unknown for every corridor."
+     ],
+     "missing_information": [
+      "Authoritative access status",
+      "Navigable road geometry",
+      "Confirmed staging capacity"
+     ],
+     "reassessment_conditions": [
+      "Receive verified access information or updated exercise reports."
+     ],
+     "rationale": "Compare alternatives in staging-priority order. Withhold candidates with a restriction requiring verification. Any shortlisted option requires human review."
+    },
+    "report_ids": [
+     "{{report:0}}"
+    ]
+   }
+  },
+  {
+   "reports": [
+    [
+     "kilkenny-aid",
+     "reported_clear"
+    ]
+   ],
+   "record": {
+    "id": "{{decision:self}}",
+    "supersedes": "{{decision:parent}}",
+    "recorded_at": "{{now}}",
+    "inputs": {
+     "incident_id": "emsr860-leinster-replay",
+     "objective": "Shortlist a supply-staging corridor for verification",
+     "decision_time": "2026-01-28T12:10:00Z",
+     "candidates": [
+      {
+       "id": "kilkenny-aid",
+       "name": "Kilkenny supply to Wexford",
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          -7.2521,
+          52.6541
+         ],
+         [
+          -6.4633,
+          52.3369
+         ]
+        ]
+       },
+       "attributes": {
+        "staging_priority": 1,
+        "classification": "synthetic_illustrative_corridor",
+        "source_ref": "docker/init/008-emsr860-disaster-network.sql:69"
+       }
+      },
+      {
+       "id": "carlow-relay",
+       "name": "Carlow mutual-aid relay",
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          -6.9268,
+          52.8306
+         ],
+         [
+          -6.4633,
+          52.3369
+         ]
+        ]
+       },
+       "attributes": {
+        "staging_priority": 2,
+        "classification": "synthetic_illustrative_corridor",
+        "source_ref": "docker/init/008-emsr860-disaster-network.sql:78"
+       }
+      }
+     ],
+     "assessments": {
+      "kilkenny-aid": {
+       "claim_id": "emsr860-leinster-replay:kilkenny-aid",
+       "status": "insufficient_evidence",
+       "policy_version": "exercise-access-report-1",
+       "reasons": [
+        "UNVERIFIED_CLEARANCE_REPORTED"
+       ],
+       "evidence_ids": [
+        "{{report:0}}"
+       ],
+       "findings": [
+        {
+         "evidence_id": "{{report:0}}",
+         "status": "clearance_unverified",
+         "age_hours": 0.116667,
+         "reasons": [
+          "UNVERIFIED_CLEARANCE_REPORTED"
+         ]
+        }
+       ],
+       "limitations": [
+        "Unverified reports cannot establish closure or safe passage.",
+        "Evidence authenticity is unknown (unverified); SHA-256 checksums prove local byte integrity only.",
+        "Synthetic scenario availability clock. Report association and access are unverified."
+       ],
+       "synthetic": true,
+       "assessment_mode": "decision_time",
+       "temporal_context": {
+        "assessment_mode": "decision_time",
+        "claimed_at": "2026-01-28T12:10:00Z",
+        "decision_time": "2026-01-28T12:10:00Z",
+        "assessed_at": "{{now}}",
+        "excluded_not_available_ids": [],
+        "unknown_availability_ids": []
+       },
+       "independence": {
+        "status": "single_source",
+        "assessed_source_count": 1,
+        "independent_group_count": 1,
+        "correlated_groups": [
+         [
+          "{{report:0}}"
+         ]
+        ],
+        "shared_dependencies": [],
+        "notes": [
+         "Single evidence source assessed; corroboration independence does not apply."
+        ]
+       },
+       "traceability": {
+        "policy_id": "exercise-access-report",
+        "policy_version": "exercise-access-report-1",
+        "input_fingerprint": "5eb28f22d19b9032e9bb2719e3e3213d50a0508fcaaf5fbc607a09f8d15fa178",
+        "assessed_at": "{{now}}"
+       }
+      },
+      "carlow-relay": {
+       "claim_id": "emsr860-leinster-replay:carlow-relay",
+       "status": "insufficient_evidence",
+       "policy_version": "exercise-access-report-1",
+       "reasons": [
+        "NO_EVIDENCE"
+       ],
+       "evidence_ids": [],
+       "findings": [],
+       "limitations": [
+        "No evidence records were available for assessment.",
+        "Unverified reports cannot establish closure or safe passage."
+       ],
+       "synthetic": true,
+       "assessment_mode": "decision_time",
+       "temporal_context": {
+        "assessment_mode": "decision_time",
+        "claimed_at": "2026-01-28T12:10:00Z",
+        "decision_time": "2026-01-28T12:10:00Z",
+        "assessed_at": "{{now}}",
+        "excluded_not_available_ids": [],
+        "unknown_availability_ids": []
+       },
+       "independence": {
+        "status": "unknown",
+        "assessed_source_count": 0,
+        "independent_group_count": 0,
+        "correlated_groups": [],
+        "shared_dependencies": [],
+        "notes": [
+         "No evidence sources were provided for independence analysis."
+        ]
+       },
+       "traceability": {
+        "policy_id": "exercise-access-report",
+        "policy_version": "exercise-access-report-1",
+        "input_fingerprint": "9287489dcaa8714d07fb18fdd90f13b23f2e099632d11a865d76cda357ad245b",
+        "assessed_at": "{{now}}"
+       }
+      }
+     },
+     "resources": [
+      "Simulated staging hubs in Kilkenny and Carlow"
+     ],
+     "constraints": [
+      "Exercise staging priority orders candidate corridors.",
+      "Unverified restriction reports require human verification.",
+      "No dispatch is authorised by this exercise."
+     ],
+     "policy_id": "humanitarian-corridor-review",
+     "policy_version": "1"
+    },
+    "outcome": {
+     "status": "conditional",
+     "proposed_action_id": "kilkenny-aid",
+     "supporting_evidence_ids": [
+      "{{report:0}}"
+     ],
+     "excluded_actions": {},
+     "unresolved_uncertainties": [
+      "Physical accessibility remains unknown for every corridor."
+     ],
+     "missing_information": [
+      "Authoritative access status",
+      "Navigable road geometry",
+      "Confirmed staging capacity"
+     ],
+     "reassessment_conditions": [
+      "Receive verified access information or updated exercise reports."
+     ],
+     "rationale": "Compare alternatives in staging-priority order. Withhold candidates with a restriction requiring verification. Any shortlisted option requires human review."
+    },
+    "report_ids": [
+     "{{report:0}}"
+    ]
+   }
+  },
+  {
+   "reports": [
+    [
+     "kilkenny-aid",
+     "possible_access_restriction"
+    ],
+    [
+     "kilkenny-aid",
+     "reported_clear"
+    ]
+   ],
+   "record": {
+    "id": "{{decision:self}}",
+    "supersedes": "{{decision:parent}}",
+    "recorded_at": "{{now}}",
+    "inputs": {
+     "incident_id": "emsr860-leinster-replay",
+     "objective": "Shortlist a supply-staging corridor for verification",
+     "decision_time": "2026-01-28T12:10:00Z",
+     "candidates": [
+      {
+       "id": "kilkenny-aid",
+       "name": "Kilkenny supply to Wexford",
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          -7.2521,
+          52.6541
+         ],
+         [
+          -6.4633,
+          52.3369
+         ]
+        ]
+       },
+       "attributes": {
+        "staging_priority": 1,
+        "classification": "synthetic_illustrative_corridor",
+        "source_ref": "docker/init/008-emsr860-disaster-network.sql:69"
+       }
+      },
+      {
+       "id": "carlow-relay",
+       "name": "Carlow mutual-aid relay",
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          -6.9268,
+          52.8306
+         ],
+         [
+          -6.4633,
+          52.3369
+         ]
+        ]
+       },
+       "attributes": {
+        "staging_priority": 2,
+        "classification": "synthetic_illustrative_corridor",
+        "source_ref": "docker/init/008-emsr860-disaster-network.sql:78"
+       }
+      }
+     ],
+     "assessments": {
+      "kilkenny-aid": {
+       "claim_id": "emsr860-leinster-replay:kilkenny-aid",
+       "status": "verification_required",
+       "policy_version": "exercise-access-report-1",
+       "reasons": [
+        "UNVERIFIED_RESTRICTION_REPORTED",
+        "UNVERIFIED_CLEARANCE_REPORTED",
+        "CONTRADICTORY_UNVERIFIED_REPORTS"
+       ],
+       "evidence_ids": [
+        "{{report:0}}",
+        "{{report:1}}"
+       ],
+       "findings": [
+        {
+         "evidence_id": "{{report:0}}",
+         "status": "verification_required",
+         "age_hours": 0.116667,
+         "reasons": [
+          "UNVERIFIED_RESTRICTION_REPORTED"
+         ]
+        },
+        {
+         "evidence_id": "{{report:1}}",
+         "status": "clearance_unverified",
+         "age_hours": 0.1,
+         "reasons": [
+          "UNVERIFIED_CLEARANCE_REPORTED"
+         ]
+        }
+       ],
+       "limitations": [
+        "Unverified reports cannot establish closure or safe passage.",
+        "Evidence authenticity is unknown (unverified); SHA-256 checksums prove local byte integrity only.",
+        "Shared upstream sources or dependencies were detected across evidence items; derived or correlated products are not counted as independent corroboration.",
+        "Synthetic scenario availability clock. Report association and access are unverified."
+       ],
+       "synthetic": true,
+       "assessment_mode": "decision_time",
+       "temporal_context": {
+        "assessment_mode": "decision_time",
+        "claimed_at": "2026-01-28T12:10:00Z",
+        "decision_time": "2026-01-28T12:10:00Z",
+        "assessed_at": "{{now}}",
+        "excluded_not_available_ids": [],
+        "unknown_availability_ids": []
+       },
+       "independence": {
+        "status": "shared_dependencies_detected",
+        "assessed_source_count": 2,
+        "independent_group_count": 1,
+        "correlated_groups": [
+         [
+          "{{report:0}}",
+          "{{report:1}}"
+         ]
+        ],
+        "shared_dependencies": [
+         "original_source:exercise-participant-unverified"
+        ],
+        "notes": [
+         "Shared upstream sources or dependencies were detected across evidence items; derived or correlated products are not counted as independent corroboration."
+        ]
+       },
+       "traceability": {
+        "policy_id": "exercise-access-report",
+        "policy_version": "exercise-access-report-1",
+        "input_fingerprint": "e97fb53dbdbb940161f5374fff06592b85e36c0f0d68a6167c759f685e46afd2",
+        "assessed_at": "{{now}}"
+       }
+      },
+      "carlow-relay": {
+       "claim_id": "emsr860-leinster-replay:carlow-relay",
+       "status": "insufficient_evidence",
+       "policy_version": "exercise-access-report-1",
+       "reasons": [
+        "NO_EVIDENCE"
+       ],
+       "evidence_ids": [],
+       "findings": [],
+       "limitations": [
+        "No evidence records were available for assessment.",
+        "Unverified reports cannot establish closure or safe passage."
+       ],
+       "synthetic": true,
+       "assessment_mode": "decision_time",
+       "temporal_context": {
+        "assessment_mode": "decision_time",
+        "claimed_at": "2026-01-28T12:10:00Z",
+        "decision_time": "2026-01-28T12:10:00Z",
+        "assessed_at": "{{now}}",
+        "excluded_not_available_ids": [],
+        "unknown_availability_ids": []
+       },
+       "independence": {
+        "status": "unknown",
+        "assessed_source_count": 0,
+        "independent_group_count": 0,
+        "correlated_groups": [],
+        "shared_dependencies": [],
+        "notes": [
+         "No evidence sources were provided for independence analysis."
+        ]
+       },
+       "traceability": {
+        "policy_id": "exercise-access-report",
+        "policy_version": "exercise-access-report-1",
+        "input_fingerprint": "9287489dcaa8714d07fb18fdd90f13b23f2e099632d11a865d76cda357ad245b",
+        "assessed_at": "{{now}}"
+       }
+      }
+     },
+     "resources": [
+      "Simulated staging hubs in Kilkenny and Carlow"
+     ],
+     "constraints": [
+      "Exercise staging priority orders candidate corridors.",
+      "Unverified restriction reports require human verification.",
+      "No dispatch is authorised by this exercise."
+     ],
+     "policy_id": "humanitarian-corridor-review",
+     "policy_version": "1"
+    },
+    "outcome": {
+     "status": "human_review",
+     "proposed_action_id": "carlow-relay",
+     "supporting_evidence_ids": [
+      "{{report:1}}",
+      "{{report:0}}"
+     ],
+     "excluded_actions": {
+      "kilkenny-aid": "Hold from shortlist pending verification of an unverified restriction."
+     },
+     "unresolved_uncertainties": [
+      "Physical accessibility remains unknown for every corridor."
+     ],
+     "missing_information": [
+      "Authoritative access status",
+      "Navigable road geometry",
+      "Confirmed staging capacity"
+     ],
+     "reassessment_conditions": [
+      "Receive verified access information or updated exercise reports."
+     ],
+     "rationale": "Compare alternatives in staging-priority order. Withhold candidates with a restriction requiring verification. Any shortlisted option requires human review."
+    },
+    "report_ids": [
+     "{{report:0}}",
+     "{{report:1}}"
+    ]
+   }
+  },
+  {
+   "reports": [
+    [
+     "kilkenny-aid",
+     "possible_access_restriction"
+    ],
+    [
+     "carlow-relay",
+     "possible_access_restriction"
+    ]
+   ],
+   "record": {
+    "id": "{{decision:self}}",
+    "supersedes": "{{decision:parent}}",
+    "recorded_at": "{{now}}",
+    "inputs": {
+     "incident_id": "emsr860-leinster-replay",
+     "objective": "Shortlist a supply-staging corridor for verification",
+     "decision_time": "2026-01-28T12:10:00Z",
+     "candidates": [
+      {
+       "id": "kilkenny-aid",
+       "name": "Kilkenny supply to Wexford",
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          -7.2521,
+          52.6541
+         ],
+         [
+          -6.4633,
+          52.3369
+         ]
+        ]
+       },
+       "attributes": {
+        "staging_priority": 1,
+        "classification": "synthetic_illustrative_corridor",
+        "source_ref": "docker/init/008-emsr860-disaster-network.sql:69"
+       }
+      },
+      {
+       "id": "carlow-relay",
+       "name": "Carlow mutual-aid relay",
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          -6.9268,
+          52.8306
+         ],
+         [
+          -6.4633,
+          52.3369
+         ]
+        ]
+       },
+       "attributes": {
+        "staging_priority": 2,
+        "classification": "synthetic_illustrative_corridor",
+        "source_ref": "docker/init/008-emsr860-disaster-network.sql:78"
+       }
+      }
+     ],
+     "assessments": {
+      "kilkenny-aid": {
+       "claim_id": "emsr860-leinster-replay:kilkenny-aid",
+       "status": "verification_required",
+       "policy_version": "exercise-access-report-1",
+       "reasons": [
+        "UNVERIFIED_RESTRICTION_REPORTED"
+       ],
+       "evidence_ids": [
+        "{{report:0}}"
+       ],
+       "findings": [
+        {
+         "evidence_id": "{{report:0}}",
+         "status": "verification_required",
+         "age_hours": 0.116667,
+         "reasons": [
+          "UNVERIFIED_RESTRICTION_REPORTED"
+         ]
+        }
+       ],
+       "limitations": [
+        "Unverified reports cannot establish closure or safe passage.",
+        "Evidence authenticity is unknown (unverified); SHA-256 checksums prove local byte integrity only.",
+        "Synthetic scenario availability clock. Report association and access are unverified."
+       ],
+       "synthetic": true,
+       "assessment_mode": "decision_time",
+       "temporal_context": {
+        "assessment_mode": "decision_time",
+        "claimed_at": "2026-01-28T12:10:00Z",
+        "decision_time": "2026-01-28T12:10:00Z",
+        "assessed_at": "{{now}}",
+        "excluded_not_available_ids": [],
+        "unknown_availability_ids": []
+       },
+       "independence": {
+        "status": "single_source",
+        "assessed_source_count": 1,
+        "independent_group_count": 1,
+        "correlated_groups": [
+         [
+          "{{report:0}}"
+         ]
+        ],
+        "shared_dependencies": [],
+        "notes": [
+         "Single evidence source assessed; corroboration independence does not apply."
+        ]
+       },
+       "traceability": {
+        "policy_id": "exercise-access-report",
+        "policy_version": "exercise-access-report-1",
+        "input_fingerprint": "d14d4048df685747feaa02e2a60595cf09b2cc8b2f50b020f41578a63cc9d224",
+        "assessed_at": "{{now}}"
+       }
+      },
+      "carlow-relay": {
+       "claim_id": "emsr860-leinster-replay:carlow-relay",
+       "status": "verification_required",
+       "policy_version": "exercise-access-report-1",
+       "reasons": [
+        "UNVERIFIED_RESTRICTION_REPORTED"
+       ],
+       "evidence_ids": [
+        "{{report:1}}"
+       ],
+       "findings": [
+        {
+         "evidence_id": "{{report:1}}",
+         "status": "verification_required",
+         "age_hours": 0.1,
+         "reasons": [
+          "UNVERIFIED_RESTRICTION_REPORTED"
+         ]
+        }
+       ],
+       "limitations": [
+        "Unverified reports cannot establish closure or safe passage.",
+        "Evidence authenticity is unknown (unverified); SHA-256 checksums prove local byte integrity only.",
+        "Synthetic scenario availability clock. Report association and access are unverified."
+       ],
+       "synthetic": true,
+       "assessment_mode": "decision_time",
+       "temporal_context": {
+        "assessment_mode": "decision_time",
+        "claimed_at": "2026-01-28T12:10:00Z",
+        "decision_time": "2026-01-28T12:10:00Z",
+        "assessed_at": "{{now}}",
+        "excluded_not_available_ids": [],
+        "unknown_availability_ids": []
+       },
+       "independence": {
+        "status": "single_source",
+        "assessed_source_count": 1,
+        "independent_group_count": 1,
+        "correlated_groups": [
+         [
+          "{{report:1}}"
+         ]
+        ],
+        "shared_dependencies": [],
+        "notes": [
+         "Single evidence source assessed; corroboration independence does not apply."
+        ]
+       },
+       "traceability": {
+        "policy_id": "exercise-access-report",
+        "policy_version": "exercise-access-report-1",
+        "input_fingerprint": "743f781a5256adf12f63e3268064d0e07174b311cfa762757ffc043cce1139d2",
+        "assessed_at": "{{now}}"
+       }
+      }
+     },
+     "resources": [
+      "Simulated staging hubs in Kilkenny and Carlow"
+     ],
+     "constraints": [
+      "Exercise staging priority orders candidate corridors.",
+      "Unverified restriction reports require human verification.",
+      "No dispatch is authorised by this exercise."
+     ],
+     "policy_id": "humanitarian-corridor-review",
+     "policy_version": "1"
+    },
+    "outcome": {
+     "status": "human_review",
+     "proposed_action_id": null,
+     "supporting_evidence_ids": [
+      "{{report:1}}",
+      "{{report:0}}"
+     ],
+     "excluded_actions": {
+      "kilkenny-aid": "Hold from shortlist pending verification of an unverified restriction.",
+      "carlow-relay": "Hold from shortlist pending verification of an unverified restriction."
+     },
+     "unresolved_uncertainties": [
+      "Physical accessibility remains unknown for every corridor."
+     ],
+     "missing_information": [
+      "Authoritative access status",
+      "Navigable road geometry",
+      "Confirmed staging capacity"
+     ],
+     "reassessment_conditions": [
+      "Receive verified access information or updated exercise reports."
+     ],
+     "rationale": "Compare alternatives in staging-priority order. Withhold candidates with a restriction requiring verification. Any shortlisted option requires human review."
+    },
+    "report_ids": [
+     "{{report:0}}",
+     "{{report:1}}"
+    ]
+   }
+  }
+ ]
+}
