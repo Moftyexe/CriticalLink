@@ -223,7 +223,7 @@ export class MockApi implements CriticalLinkApi {
           origin: "reference",
           role: null,
           availability: "not_established",
-          coordinateQuality: s.coordinate_quality === "approximate" ? "approximate" : "seeded",
+          coordinateQuality: s.coordinate_quality as ServiceLocation["coordinateQuality"],
           sourceRef: s.source_ref,
         }),
       );

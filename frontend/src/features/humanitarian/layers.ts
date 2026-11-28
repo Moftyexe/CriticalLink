@@ -73,7 +73,7 @@ export function humanitarianLayers(args: {
       subtitle:
         s.origin === "simulated"
           ? `Simulated hub · ${s.role ?? s.locality} · not a real facility`
-          : `${s.category} · ${s.locality} · availability not established${s.coordinateQuality === "approximate" ? " · approximate location" : ""}`,
+          : `${s.category} · ${s.locality} · availability not established${s.coordinateQuality === "openstreetmap" ? " · location © OpenStreetMap" : s.coordinateQuality === "approximate" ? " · approximate location" : ""}`,
     },
   });
 

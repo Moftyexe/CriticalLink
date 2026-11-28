@@ -61,7 +61,7 @@ export function toHumanitarianScenario(wire: WireScenario, clock: ExerciseClock 
     domain: "humanitarian",
     title: wire.title,
     summary:
-      "Historical Copernicus EMS areas of interest for Storm EMSR860 with simulated staging hubs, " +
+      "Historical Copernicus EMS areas of interest from activation EMSR860 (Storm in Leinster Province, Ireland) with simulated staging hubs, " +
       "illustrative supply corridors and synthetic ground reports.",
     region: "Wexford and Kilkenny, Leinster, Ireland",
     origins: ["historical", "simulated", "synthetic"],

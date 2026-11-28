@@ -255,7 +255,7 @@ export interface ServiceLocation {
   role: string | null;
   /** Always "not_established" unless a backend asserts verified availability. */
   availability: "not_established" | "verified_available" | "verified_unavailable";
-  coordinateQuality: "seeded" | "approximate" | "unknown";
+  coordinateQuality: "seeded" | "openstreetmap" | "approximate" | "unknown";
   sourceRef: string | null;
 }
 

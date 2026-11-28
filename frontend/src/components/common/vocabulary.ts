@@ -78,7 +78,7 @@ const CRITICALLINK_REASONS: Record<string, string> = {
   SAR_DETECTION_WITHOUT_AIS_MATCH: "No AIS message was correlated with the radar detection within the correlation window. This does not establish intent.",
   NO_AIS_POSITION_WITHIN_CORRELATION_WINDOW: "This AIS feed has no position near the detection at acquisition time.",
   NO_MATCH_IN_SECOND_FEED: "A second AIS feed also has no position matching the detection.",
-  NEAREST_AIS_POSITION_20_6_KM: "The nearest position in this feed is 20.6 km from the detection.",
+  NEAREST_AIS_POSITION_20_1_KM: "The nearest position in this feed is 20.1 km from the detection.",
   FAULT_NOT_LOCALISED: "The operator alarm does not locate the fault along the segment.",
   GAP_COVERED_BY_SECOND_FEED: "A second feed has positions for the interval missing from the first feed.",
   SHARED_TRANSPONDER_SOURCE: "Both AIS feeds relay the same transponder. They are not independent evidence of position.",

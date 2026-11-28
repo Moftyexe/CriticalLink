@@ -478,7 +478,7 @@
      }
     ],
     "reception_gaps": [],
-    "nearest_position_to_detection_km": 20.6
+    "nearest_position_to_detection_km": 20.1
    },
    "provenance": {
     "original_source": "AIS transponder self-report (SYN VESSEL ALPHA)",
@@ -1008,7 +1008,7 @@
         "status": "contextual",
         "age_hours": 4.0,
         "reasons": [
-         "NEAREST_AIS_POSITION_20_6_KM"
+         "NEAREST_AIS_POSITION_20_1_KM"
         ]
        }
       ],
@@ -1198,7 +1198,7 @@
     {
      "evidence_id": "mar-ev-ais-b",
      "relation": "contradicts",
-     "note": "Nearest feed B position is 20.6 km away."
+     "note": "Nearest feed B position is 20.1 km away."
     }
    ],
    "infrastructure-anomaly": [
