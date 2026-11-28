@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EU_Space Decision Support System</title>
+  <style>
+    :root {
+      --navy: #0b1f33;
+      --navy-2: #102d48;
+      --panel: #153b5b;
+      --cyan: #32c5f4;
+      --blue: #2479b9;
+      --green: #5ecb8b;
+      --amber: #f6b44c;
+      --red: #ef6a68;
+      --ink: #eef7fb;
+      --muted: #a9beca;
+      --line: rgba(196, 224, 237, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(19, 55, 82, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(19, 55, 82, 0.08) 1px, transparent 1px),
+        #081725;
+      background-size: 32px 32px;
+      font-family: "Segoe UI", Inter, Arial, sans-serif;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .rail {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 10px;
+      background: #06111c;
+      border-right: 1px solid var(--line);
+    }
+
+    .brand {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      background: var(--cyan);
+      color: #082032;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    .rail a {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 20px;
+    }
+
+    .rail a.active,
+    .rail a:hover {
+      border-color: var(--cyan);
+      color: #fff;
+      background: rgba(50, 197, 244, 0.12);
+    }
+
+    main {
+      min-width: 0;
+      padding: 28px 34px 40px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1;
+      font-weight: 300;
+      letter-spacing: -1.5px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 14px var(--green);
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      background: #d5a35c;
+      color: #142638;
+      font-weight: 800;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.75fr);
+      gap: 18px;
+    }
+
+    .left-column,
+    .right-column {
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .tile {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--navy-2);
+    }
+
+    .tile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px 10px;
+    }
+
+    .tile-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .tile-meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      min-height: 145px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      color: #fff;
+    }
+
+    .metric:nth-child(1) { background: #1877a8; }
+    .metric:nth-child(2) { background: #2b6fb1; }
+    .metric:nth-child(3) { background: #4e8e69; }
+    .metric:nth-child(4) { background: #a25d55; }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      font-size: 44px;
+      line-height: 0.9;
+      font-weight: 300;
+    }
+
+    .metric-change {
+      font-size: 12px;
+      opacity: 0.82;
+    }
+
+    .map-tile {
+      min-height: 390px;
+    }
+
+    .map-stage {
+      position: relative;
+      height: 326px;
+      margin: 0 16px 16px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 62% 43%, rgba(50,197,244,.12), transparent 26%),
+        linear-gradient(145deg, #102f49 0%, #0c2438 100%);
+      border: 1px solid var(--line);
+    }
+
+    .map-stage svg {
+      width: 100%;
+      height: 100%;
+      opacity: 0.92;
+    }
+
+    .map-label {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .alert-list,
+    .recommendation-list {
+      display: grid;
+      gap: 1px;
+      background: var(--line);
+    }
+
+    .alert-row,
+    .recommendation-row {
+      display: grid;
+      grid-template-columns: 8px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      min-height: 68px;
+      padding: 10px 14px;
+      background: var(--navy-2);
+    }
+
+    .alert-row:nth-child(odd),
+    .recommendation-row:nth-child(odd) {
+      background: #12324d;
+    }
+
+    .severity {
+      width: 8px;
+      height: 38px;
+    }
+
+    .severity.high { background: var(--red); }
+    .severity.medium { background: var(--amber); }
+    .severity.low { background: var(--green); }
+
+    .row-title {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .row-detail {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .row-value {
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 300;
+    }
+
+    .recommendation-row {
+      grid-template-columns: 42px 1fr;
+    }
+
+    .recommendation-index {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      background: var(--cyan);
+      color: #092438;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .scenario-detail {
+      display: none;
+      border-top: 1px solid var(--line);
+      padding: 14px 16px 16px;
+      background: #102d48;
+    }
+
+    .scenario-detail.active { display: block; }
+
+    .scenario-detail h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+
+    .scenario-detail p {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .scenario-stat {
+      min-height: 70px;
+      padding: 10px;
+      background: rgba(50, 197, 244, 0.08);
+      border-left: 3px solid var(--cyan);
+    }
+
+    .scenario-stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+
+    .scenario-stat strong {
+      display: block;
+      margin-top: 7px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .simulation-note {
+      margin: 0 16px 14px;
+      padding: 8px 10px;
+      color: #d7edf7;
+      background: rgba(246, 180, 76, 0.12);
+      border-left: 3px solid var(--amber);
+      font-size: 11px;
+    }
+
+    .scenario-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 0 16px 16px;
+    }
+
+    .scenario-actions a {
+      min-height: 74px;
+      display: flex;
+      align-items: flex-end;
+      padding: 12px;
+      background: #245b80;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .scenario-actions a:nth-child(2) { background: #4e7181; }
+    .scenario-actions a:nth-child(3) { background: #8a5d4c; }
+    .scenario-actions a:hover { border-color: var(--cyan); }
+
+    .footer-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .footer-strip a {
+      min-height: 84px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 14px;
+      background: #145f77;
+      border: 1px solid var(--line);
+      font-weight: 700;
+    }
+
+    .footer-strip a:nth-child(2) { background: #6a6278; }
+    .footer-strip a:nth-child(3) { background: #3d7184; }
+
+    .arrow { color: var(--cyan); font-size: 18px; }
+
+    @media (max-width: 980px) {
+      .dashboard { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 680px) {
+      .shell { grid-template-columns: 1fr; }
+      .rail {
+        position: static;
+        width: 100%;
+        height: 64px;
+        flex-direction: row;
+        padding: 8px 12px;
+        overflow-x: auto;
+      }
+      .brand { width: 48px; min-width: 48px; margin: 0 8px 0 0; }
+      main { padding: 22px 16px 32px; }
+      .topbar { align-items: center; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .metric { min-height: 120px; }
+      .metric-value { font-size: 36px; }
+      .map-tile { min-height: 330px; }
+      .map-stage { height: 268px; }
+      .footer-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="rail" aria-label="Primary">
+      <div class="brand">EU</div>
+      <a class="active" href="#overview" aria-label="Overview">▦</a>
+      <a href="index.html" aria-label="Service map">⌖</a>
+      <a href="#alerts" aria-label="Alerts">△</a>
+      <a href="#recommendations" aria-label="Recommendations">✓</a>
+    </nav>
+
+    <main id="overview">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">EU_Space / Operational view</p>
+          <h1>Decision Support System</h1>
+        </div>
+        <div class="top-actions">
+          <div class="status"><span class="status-dot"></span> Historical planning exercise</div>
+          <div class="avatar" aria-label="Analyst profile">AN</div>
+        </div>
+      </header>
+
+      <div class="dashboard">
+        <div class="left-column">
+          <section class="metrics" aria-label="Key indicators">
+            <article class="metric">
+              <span class="metric-label">Service records</span>
+              <strong class="metric-value" id="active-services-value">—</strong>
+              <span class="metric-change">PostGIS reference catalogue</span>
+            </article>
+            <article class="metric">
+              <span class="metric-label">Activation</span>
+              <strong class="metric-value">EMSR860</strong>
+              <span class="metric-change">Historical reference data</span>
+            </article>
+            <article class="metric">
+              <span class="metric-label">Operational readiness</span>
+              <strong class="metric-value">Unknown</strong>
+              <span class="metric-change">Availability requires verification</span>
+            </article>
+            <article class="metric">
+              <span class="metric-label">Mapping areas</span>
+              <strong class="metric-value" id="emsr860-alert-value">—</strong>
+              <span class="metric-change">EMSR860 AOIs</span>
+            </article>
+          </section>
+
+          <section class="tile map-tile" aria-labelledby="situational-map-title">
+            <div class="tile-header">
+              <h2 class="tile-title" id="situational-map-title">Situational overview</h2>
+              <span class="tile-meta">Leinster · EMSR860</span>
+            </div>
+            <div class="map-stage">
+              <svg viewBox="0 0 760 300" role="img" aria-label="Stylized map of European service coverage">
+                <g fill="#1c4b67" stroke="#5aa2b9" stroke-width="1">
+                  <path d="M230 210l34-30 38 18 28-10 20 34-28 28-48 6z"/>
+                  <path d="M344 196l42-34 40 18 22 42-42 24-38-20z"/>
+                  <path d="M416 142l38-38 62 8 28 38-42 36-44-10z"/>
+                  <path d="M516 130l48-36 56 18 18 54-42 24-54-18z"/>
+                  <path d="M540 200l58-8 52 30-30 44-62-12z"/>
+                  <path d="M310 102l50-38 58 22 4 50-46 24-50-22z"/>
+                  <path d="M385 58l44-30 58 18 8 48-56 20z"/>
+                  <path d="M247 126l56-38 26 44-20 50-48 10-38-28z"/>
+                  <path d="M176 100l44-20 38 28-20 44-52 8z"/>
+                </g>
+                <g fill="none" stroke="#32c5f4" stroke-width="2" opacity=".9">
+                  <path d="M195 136l125-22 92 18 80-44 96 38"/>
+                  <path d="M320 114l48 112 124-34 84 74"/>
+                  <path d="M235 224l133-16 125 56"/>
+                </g>
+                <g fill="#32c5f4">
+                  <circle cx="195" cy="136" r="6"/><circle cx="320" cy="114" r="6"/>
+                  <circle cx="412" cy="132" r="6"/><circle cx="492" cy="88" r="6"/>
+                  <circle cx="588" cy="126" r="6"/><circle cx="368" cy="226" r="6"/>
+                  <circle cx="492" cy="192" r="6"/><circle cx="576" cy="266" r="6"/>
+                </g>
+                <g fill="#f6b44c">
+                  <circle cx="278" cy="208" r="5"/><circle cx="446" cy="152" r="5"/>
+                  <circle cx="552" cy="218" r="5"/>
+                </g>
+              </svg>
+              <span class="map-label">Illustrative coverage diagram</span>
+            </div>
+          </section>
+
+          <div class="footer-strip" aria-label="Open workspaces">
+            <a href="index.html"><span>Geospatial service map</span><span class="arrow">→</span></a>
+            <a href="#alerts"><span>Scenario data</span><span class="arrow">→</span></a>
+            <a href="#recommendations"><span>Exercise guidance</span><span class="arrow">→</span></a>
+          </div>
+        </div>
+
+        <aside class="right-column">
+          <section class="tile" id="alerts" aria-labelledby="alerts-title">
+            <div class="tile-header">
+              <h2 class="tile-title" id="alerts-title">Scenario data</h2>
+              <span class="tile-meta">Historical exercise</span>
+            </div>
+            <div class="alert-list">
+              <p>Loading local reference data…</p>
+            </div>
+          </section>
+
+          <section class="tile" aria-labelledby="scenarios-title">
+            <div class="tile-header">
+              <h2 class="tile-title" id="scenarios-title">Decision scenarios</h2>
+              <span class="tile-meta">Simulate</span>
+            </div>
+            <div class="scenario-actions">
+              <a href="#scenario-detail" data-scenario="flood">Flood<br>response</a>
+              <a href="#scenario-detail" data-scenario="routing">Response<br>routing</a>
+              <a href="#scenario-detail" data-scenario="evacuation">Evacuation<br>support</a>
+            </div>
+            <div class="scenario-detail" id="scenario-detail" aria-live="polite">
+              <h3>EMSR860 Leinster response scenario</h3>
+              <p>Select a scenario to compare nearby reference locations.</p>
+            </div>
+            <p class="simulation-note">Simulation only — support sites and routing estimates are planning aids, not live operational positions. <a href="https://mapping.emergency.copernicus.eu/activations/EMSR860/aois" target="_blank" rel="noopener">Official EMSR860 AOI data</a></p>
+          </section>
+
+          <section class="tile" id="recommendations" aria-labelledby="recommendations-title">
+            <div class="tile-header">
+              <h2 class="tile-title" id="recommendations-title">Exercise guidance</h2>
+              <span class="tile-meta">Prewritten examples</span>
+            </div>
+            <div class="recommendation-list">
+              <article class="recommendation-row">
+                <span class="recommendation-index">01</span>
+                <div><span class="row-title">Pre-position rescue teams</span><span class="row-detail">Wexford and Kilkenny AOIs · 3–6 hour window</span></div>
+              </article>
+              <article class="recommendation-row">
+                <span class="recommendation-index">02</span>
+                <div><span class="row-title">Open eastern and southern corridors</span><span class="row-detail">Carlow, Wicklow, Waterford and Kilkenny · simulated</span></div>
+              </article>
+              <article class="recommendation-row">
+                <span class="recommendation-index">03</span>
+                <div><span class="row-title">Coordinate Leinster welfare support</span><span class="row-detail">Wexford, Kilkenny and Dublin assembly and logistics sites</span></div>
+              </article>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+  <script>
+    const API_ROOT = "http://127.0.0.1:3000";
+
+    function haversineKm(a, b) {
+      const toRad = value => value * Math.PI / 180;
+      const lat1 = toRad(a.latitude);
+      const lat2 = toRad(b.latitude);
+      const deltaLat = toRad(b.latitude - a.latitude);
+      const deltaLng = toRad(b.longitude - a.longitude);
+      const h = Math.sin(deltaLat / 2) ** 2 +
+        Math.cos(lat1) * Math.cos(lat2) * Math.sin(deltaLng / 2) ** 2;
+      return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+    }
+
+    function closestToAny(point, candidates) {
+      return candidates
+        .map(candidate => ({ ...candidate, distanceKm: haversineKm(point, candidate) }))
+        .sort((a, b) => a.distanceKm - b.distanceKm);
+    }
+
+    async function loadScenarioContext() {
+      async function readRows(path) {
+        const response = await fetch(`${API_ROOT}/${path}`);
+        if (!response.ok) throw new Error(`Scenario feed HTTP ${response.status}`);
+        const rows = await response.json();
+        if (!Array.isArray(rows)) throw new Error("Invalid scenario feed");
+        return rows;
+      }
+      const [aoiResult, serviceResult, supportResult] = await Promise.allSettled([
+        readRows("emsr860_aoi_map?select=name,latitude,longitude&order=name"),
+        readRows("service_map?select=id,name,category,city,latitude,longitude&order=name"),
+        readRows("leinster_support_simulation_map?select=name,county,role,scenario,latitude,longitude&order=name")
+      ]);
+
+      window.emsr860ScenarioContext = {
+        aois: aoiResult.status === "fulfilled" ? aoiResult.value : [],
+        services: serviceResult.status === "fulfilled" ? serviceResult.value : [],
+        support: supportResult.status === "fulfilled" ? supportResult.value : []
+      };
+
+      const context = window.emsr860ScenarioContext;
+      const count = result => result.status === "fulfilled" ? String(result.value.length) : "Unavailable";
+      document.getElementById("emsr860-alert-value").textContent = count(aoiResult);
+      document.getElementById("active-services-value").textContent =
+        count(serviceResult);
+
+      const alerts = document.querySelector(".alert-list");
+      if (alerts) {
+        alerts.innerHTML =
+          `<article class="alert-row">
+            <span class="severity high"></span>
+            <div><span class="row-title">EMSR860 mapping scope</span>
+            <span class="row-detail">Leinster · Wexford and Kilkenny AOIs</span></div>
+            <strong class="row-value">${count(aoiResult)}</strong>
+          </article>
+          <article class="alert-row">
+            <span class="severity medium"></span>
+            <div><span class="row-title">Support-network coverage</span>
+            <span class="row-detail">Leinster simulation hubs</span></div>
+            <strong class="row-value">${count(supportResult)}</strong>
+          </article>
+          <article class="alert-row">
+            <span class="severity low"></span>
+            <div><span class="row-title">Spatial service feed</span>
+            <span class="row-detail">PostGIS / PostgREST</span></div>
+            <strong class="row-value">${count(serviceResult)}</strong>
+          </article>`;
+      }
+    }
+
+    function activateScenario(type) {
+      const context = window.emsr860ScenarioContext;
+      const detail = document.getElementById("scenario-detail");
+      if (!context) return;
+
+      const aois = context.aois;
+      const support = context.support.filter(item => item.scenario === type);
+      const ranking = aois.flatMap(aoi => {
+        const nearestSupport = closestToAny(
+          { latitude: Number(aoi.latitude), longitude: Number(aoi.longitude) },
+          support.map(item => ({
+            ...item,
+            latitude: Number(item.latitude),
+            longitude: Number(item.longitude)
+          }))
+        )[0];
+        return nearestSupport ? [{ aoi: aoi.name, support: nearestSupport }] : [];
+      });
+
+      const hospitalServices = context.services.filter(service =>
+        service.category === "Hospital");
+      const disasterServices = context.services.filter(service =>
+        service.category === "Disaster Response");
+
+      const primaryAoi = aois[0] || { name: "Leinster AOI", latitude: 52.3369, longitude: -6.4633 };
+      const nearestHospital = closestToAny(
+        { latitude: Number(primaryAoi.latitude), longitude: Number(primaryAoi.longitude) },
+        hospitalServices
+      )[0];
+      const nearestCoordination = closestToAny(
+        { latitude: Number(primaryAoi.latitude), longitude: Number(primaryAoi.longitude) },
+        disasterServices
+      )[0];
+
+      const primarySupport = ranking[0]?.support;
+      const scenarioData = {
+        flood: {
+          title: "Flood response — EMSR860",
+          text: `Prioritise Wexford and Kilkenny AOIs. Pre-position rescue and welfare teams inside the nearest simulated coordination hubs, with mutual-aid routes kept clear toward surrounding Leinster counties.`,
+          stats: [
+            ["Reference AOIs", String(aois.length)],
+            ["Nearest response hub", primarySupport?.name || "Unavailable"],
+            ["Nearest hospital location", nearestHospital?.name || "Unavailable"]
+          ]
+        },
+        routing: {
+          title: "Response routing — Leinster support",
+          text: `Route supplies from Carlow, Wicklow, Waterford, and Kilkenny toward Wexford and Kilkenny. Rank southern and eastern corridors before entering the two EMSR860 polygons.`,
+          stats: [
+            ["Routing hubs", String(support.length)],
+            ["Primary relay", primarySupport?.name || "Unavailable"],
+            ["Nearest coordination location", nearestCoordination?.name || "Unavailable"]
+          ]
+        },
+        evacuation: {
+          title: "Evacuation support — surrounding regions",
+          text: `Establish family-welfare assembly points in Wexford and Kilkenny, with Dublin logistics and clinical reinforcement available for overflow and specialist transport.`,
+          stats: [
+            ["Assembly hubs", String(support.length)],
+            ["Primary assembly", primarySupport?.name || "Unavailable"],
+            ["Regional reinforcement", "Dublin logistics support"]
+          ]
+        }
+      };
+
+      const scenario = scenarioData[type];
+      if (!scenario) return;
+
+      detail.classList.add("active");
+      detail.innerHTML =
+        `<h3>${scenario.title}</h3>` +
+        `<p>${scenario.text}</p>` +
+        `<div class="scenario-grid">` +
+        scenario.stats.map(([label, value]) =>
+          `<div class="scenario-stat"><span>${label}</span><strong>${value}</strong></div>`
+        ).join("") +
+        `</div>`;
+    }
+
+    document.querySelectorAll("[data-scenario]").forEach(link => {
+      link.addEventListener("click", event => {
+        event.preventDefault();
+        activateScenario(link.dataset.scenario);
+        document.getElementById("scenario-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+
+    loadScenarioContext();
+  </script>
+</body>
+</html>

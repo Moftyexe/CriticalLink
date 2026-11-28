@@ -1,0 +1,31 @@
+name: criticallink-demo
+services:
+  criticallink_api:
+    build:
+      context: .
+      dockerfile: Dockerfile.criticallink
+      target: backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - criticallink_state:/state
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  criticallink_ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.criticallink
+      target: frontend
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      criticallink_api:
+        condition: service_healthy
+
+volumes:
+  criticallink_state:
+

@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EU_Space Service Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #edf3f8; color: #172a3a; }
+    .app { display: grid; grid-template-columns: 320px minmax(0, 1fr); height: 100vh; }
+    aside { z-index: 1000; display: flex; flex-direction: column; padding: 24px 20px; background: #fff; box-shadow: 4px 0 18px rgb(23 42 58 / 12%); }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    .subtitle { margin: 0 0 20px; color: #64748b; font-size: 13px; }
+    label { font-size: 12px; font-weight: 700; color: #475569; }
+    input, select { width: 100%; margin-top: 7px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; background: #fff; color: #172a3a; }
+    .field { margin-bottom: 14px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    button { border: 0; border-radius: 8px; padding: 10px 12px; background: #0b6e99; color: #fff; font-weight: 700; cursor: pointer; }
+    button.secondary { background: #e5eef5; color: #24526c; }
+    button.primary { background: #0b6e99; }
+    .source-link { display: block; margin: 0 0 14px; padding: 10px 12px; border: 1px solid #bfd1dc; border-radius: 8px; background: #f8fbfd; color: #0b6e99; font-size: 12px; font-weight: 700; text-align: center; }
+    .source-link:hover { background: #eef6fa; }
+    .navigation { display: none; margin: 14px 0; padding: 12px; border: 1px solid #bfd1dc; border-radius: 8px; background: #f8fbfd; color: #31566d; font-size: 12px; }
+    .navigation.visible { display: block; }
+    .navigation strong { display: block; margin-bottom: 4px; color: #172a3a; font-size: 13px; }
+    .navigation a { color: #0b6e99; font-weight: 700; }
+    .command-panel { display: none; margin: 14px 0; padding: 12px; border: 1px solid #bfd1dc; border-radius: 8px; background: #f8fbfd; }
+    .command-panel.visible { display: block; }
+    .command-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .command-grid button { padding: 8px 6px; font-size: 11px; }
+    .route-list { display: grid; gap: 6px; margin-top: 8px; max-height: 190px; overflow-y: auto; }
+    .route-item { border: 0; border-radius: 6px; padding: 8px; background: #eef6fa; color: #31566d; text-align: left; font-size: 11px; line-height: 1.35; cursor: pointer; }
+    .route-item strong { display: block; color: #172a3a; }
+    .route-line-rescue { color: #d94848; }
+    .route-line-aid { color: #43aa8b; }
+    .route-line-evacuation { color: #775da6; }
+    .route-line-medical { color: #277da1; }
+    .summary { padding: 12px; border-radius: 8px; background: #eef6fa; font-size: 13px; color: #31566d; }
+    .legend { margin-top: 14px; display: grid; gap: 8px; }
+    .legend-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    #map { width: 100%; height: 100%; }
+    .leaflet-control-zoom a { color: #172a3a; }
+    @media (max-width: 720px) {
+      .app { grid-template-columns: 1fr; grid-template-rows: auto 58vh; height: auto; }
+      aside { min-height: 42vh; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <aside>
+      <h1>EU_Space Services</h1>
+      <p class="subtitle">Identify and locate service points across Europe</p>
+      <div class="field">
+        <label for="search">Search</label>
+        <input id="search" type="search" placeholder="City or service name">
+      </div>
+      <div class="field">
+        <label for="category">Service category</label>
+        <select id="category">
+          <option value="all">All services</option>
+          <option value="Hospital">Hospitals</option>
+          <option value="Emergency">Emergency services</option>
+          <option value="Transport">Public transport</option>
+          <option value="Education">Education</option>
+          <option value="Government">Government</option>
+          <option value="Disaster Response">Disaster response</option>
+          <option value="Copernicus EMS">Copernicus EMSR860 activation</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button id="locate" type="button">My location</button>
+        <button id="reset" class="secondary" type="button">Reset map</button>
+      </div>
+      <a class="source-link" href="https://mapping.emergency.copernicus.eu/activations/EMSR860/aois" target="_blank" rel="noopener">
+        View official EMSR860 AOI data
+      </a>
+      <div class="navigation" id="navigation" aria-live="polite"></div>
+      <section class="command-panel" id="command-panel" aria-label="EMSR860 disaster response routes">
+        <strong>Disaster response routes</strong>
+        <div class="command-grid">
+          <button type="button" data-route-type="evacuation">Evacuation</button>
+          <button type="button" data-route-type="rescue">Rescue</button>
+          <button type="button" data-route-type="aid">Aid</button>
+          <button type="button" data-route-type="medical">Medical</button>
+        </div>
+        <div class="route-list" id="route-list"></div>
+      </section>
+      <div id="summary" class="summary" aria-live="polite">Loading services...</div>
+      <div class="legend" id="legend"></div>
+    </aside>
+    <div id="map" aria-label="Interactive map of European services"></div>
+  </main>
+
+  <script>
+    const colors = {
+      Hospital: "#d94848",
+      Emergency: "#e67e22",
+      Transport: "#277da1",
+      Education: "#43aa8b",
+      Government: "#775da6",
+      "Disaster Response": "#b23a48",
+      "Copernicus EMS": "#f5a623"
+    };
+
+    let services = [
+      { id: 1, name: "Mater Dei Hospital", category: "Hospital", city: "Dublin", lat: 53.3851, lng: -6.3157 },
+      { id: 2, name: "St James's Hospital", category: "Hospital", city: "Dublin", lat: 53.3397, lng: -6.2929 },
+      { id: 3, name: "Garda Station Central", category: "Emergency", city: "Dublin", lat: 53.3438, lng: -6.2701 },
+      { id: 4, name: "Heuston Station", category: "Transport", city: "Dublin", lat: 53.3476, lng: -6.2946 },
+      { id: 5, name: "Technological University Dublin", category: "Education", city: "Dublin", lat: 53.3409, lng: -6.2812 },
+      { id: 6, name: "Dublin City Council", category: "Government", city: "Dublin", lat: 53.3498, lng: -6.2603 },
+      { id: 7, name: "Charite Berlin", category: "Hospital", city: "Berlin", lat: 52.5211, lng: 13.3807 },
+      { id: 8, name: "Berlin Central Station", category: "Transport", city: "Berlin", lat: 52.5251, lng: 13.3694 },
+      { id: 9, name: "City Hall Paris", category: "Government", city: "Paris", lat: 48.8566, lng: 2.3522 },
+      { id: 10, name: "Notre-Dame University", category: "Education", city: "Paris", lat: 48.8550, lng: 2.3445 },
+      { id: 11, name: "Madrid Emergency Services", category: "Emergency", city: "Madrid", lat: 40.4168, lng: -3.7038 },
+      { id: 12, name: "Rome Central Transport", category: "Transport", city: "Rome", lat: 41.9009, lng: 12.5018 },
+      { id: 13, name: "EU Emergency Response Coordination Centre", category: "Disaster Response", city: "Brussels", lat: 50.8503, lng: 4.3517 },
+      { id: 14, name: "Austrian Civil Protection", category: "Disaster Response", city: "Vienna", lat: 48.2082, lng: 16.3738 },
+      { id: 15, name: "Belgian Civil Protection", category: "Disaster Response", city: "Brussels", lat: 50.8503, lng: 4.3517 },
+      { id: 16, name: "Bulgarian Civil Protection", category: "Disaster Response", city: "Sofia", lat: 42.6977, lng: 23.3219 },
+      { id: 17, name: "Croatian Civil Protection", category: "Disaster Response", city: "Zagreb", lat: 45.8150, lng: 15.9819 },
+      { id: 18, name: "Cyprus Civil Defence", category: "Disaster Response", city: "Nicosia", lat: 35.1856, lng: 33.3823 },
+      { id: 19, name: "Czech Fire Rescue Service", category: "Disaster Response", city: "Prague", lat: 50.0755, lng: 14.4378 },
+      { id: 20, name: "Danish Emergency Management Agency", category: "Disaster Response", city: "Copenhagen", lat: 55.6761, lng: 12.5683 },
+      { id: 21, name: "Estonian Rescue Board", category: "Disaster Response", city: "Tallinn", lat: 59.4370, lng: 24.7536 },
+      { id: 22, name: "Finnish Rescue Services", category: "Disaster Response", city: "Helsinki", lat: 60.1699, lng: 24.9384 },
+      { id: 23, name: "French Civil Security", category: "Disaster Response", city: "Paris", lat: 48.8566, lng: 2.3522 },
+      { id: 24, name: "German Federal Agency for Technical Relief", category: "Disaster Response", city: "Berlin", lat: 52.5200, lng: 13.4050 },
+      { id: 25, name: "Greek Civil Protection", category: "Disaster Response", city: "Athens", lat: 37.9838, lng: 23.7275 },
+      { id: 26, name: "Hungarian Disaster Management", category: "Disaster Response", city: "Budapest", lat: 47.4979, lng: 19.0402 },
+      { id: 27, name: "Irish National Emergency Coordination", category: "Disaster Response", city: "Dublin", lat: 53.3498, lng: -6.2603 },
+      { id: 28, name: "Italian Civil Protection", category: "Disaster Response", city: "Rome", lat: 41.9028, lng: 12.4964 },
+      { id: 29, name: "Latvian State Fire and Rescue Service", category: "Disaster Response", city: "Riga", lat: 56.9496, lng: 24.1052 },
+      { id: 30, name: "Lithuanian Fire and Rescue Department", category: "Disaster Response", city: "Vilnius", lat: 54.6872, lng: 25.2797 },
+      { id: 31, name: "Luxembourg Civil Protection", category: "Disaster Response", city: "Luxembourg", lat: 49.6116, lng: 6.1319 },
+      { id: 32, name: "Malta Civil Protection", category: "Disaster Response", city: "Valletta", lat: 35.8989, lng: 14.5146 },
+      { id: 33, name: "Dutch Safety Regions Coordination", category: "Disaster Response", city: "The Hague", lat: 52.0705, lng: 4.3007 },
+      { id: 34, name: "Polish State Fire Service", category: "Disaster Response", city: "Warsaw", lat: 52.2297, lng: 21.0122 },
+      { id: 35, name: "Portuguese National Emergency Authority", category: "Disaster Response", city: "Lisbon", lat: 38.7223, lng: -9.1393 },
+      { id: 36, name: "Romanian General Inspectorate for Emergency Situations", category: "Disaster Response", city: "Bucharest", lat: 44.4268, lng: 26.1025 },
+      { id: 37, name: "Slovak Fire and Rescue Corps", category: "Disaster Response", city: "Bratislava", lat: 48.1486, lng: 17.1076 },
+      { id: 38, name: "Slovenian Civil Protection", category: "Disaster Response", city: "Ljubljana", lat: 46.0569, lng: 14.5058 },
+      { id: 39, name: "Spanish Directorate General for Civil Protection", category: "Disaster Response", city: "Madrid", lat: 40.4168, lng: -3.7038 },
+      { id: 40, name: "Swedish Civil Contingencies Agency", category: "Disaster Response", city: "Stockholm", lat: 59.3293, lng: 18.0686 }
+    ];
+
+    const map = L.map("map").setView([53.3498, -6.2603], 6);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    let markers = L.layerGroup().addTo(map);
+    let allMarkers = [];
+    let liveDataLoaded = false;
+    let copernicusActivationsLoaded = false;
+    let emsr860Layer = null;
+    let originLocation = null;
+    let destinationLocation = null;
+    let originMarker = null;
+    let routeLine = null;
+    let responseRoutes = [];
+    let disasterNetwork = [];
+    const routeColors = {
+      rescue: "#d94848",
+      aid: "#43aa8b",
+      evacuation: "#775da6",
+      medical: "#277da1",
+      routing: "#e67e22"
+    };
+
+    function directionsUrl(destination) {
+      const origin = originLocation
+        ? `${originLocation.lat},${originLocation.lng}`
+        : "";
+      return `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${origin};${destination.lat},${destination.lng}`;
+    }
+
+    function setDestination(service) {
+      destinationLocation = { lat: service.lat, lng: service.lng, name: service.name };
+      const navigation = document.getElementById("navigation");
+      navigation.classList.add("visible");
+      navigation.innerHTML =
+        `<strong>Destination: ${service.name}</strong>` +
+        `Use your location first, then calculate the route.<br>` +
+        `<a href="${directionsUrl(destinationLocation)}" target="_blank" rel="noopener">Open directions</a>`;
+      if (originLocation) calculateRoute();
+    }
+
+    async function calculateRoute() {
+      if (!originLocation || !destinationLocation) return;
+
+      const navigation = document.getElementById("navigation");
+      navigation.classList.add("visible");
+      navigation.innerHTML =
+        `<strong>Destination: ${destinationLocation.name}</strong>` +
+        `Calculating route...`;
+
+      if (routeLine) {
+        map.removeLayer(routeLine);
+        routeLine = null;
+      }
+
+      try {
+        const url =
+          `https://router.project-osrm.org/route/v1/driving/` +
+          `${originLocation.lng},${originLocation.lat};${destinationLocation.lng},${destinationLocation.lat}` +
+          `?overview=full&geometries=geojson`;
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`Routing returned ${response.status}`);
+        const data = await response.json();
+        if (!data.routes || data.routes.length === 0) throw new Error("No route found");
+
+        const route = data.routes[0];
+        routeLine = L.geoJSON(route.geometry, {
+          style: { color: "#087eaf", weight: 5, opacity: 0.9 }
+        }).addTo(map);
+        map.fitBounds(routeLine.getBounds().pad(0.2));
+
+        const distanceKm = route.distance / 1000;
+        const durationMinutes = Math.round(route.duration / 60);
+        navigation.innerHTML =
+          `<strong>Destination: ${destinationLocation.name}</strong>` +
+          `${distanceKm.toFixed(1)} km · ${durationMinutes} min driving<br>` +
+          `<a href="${directionsUrl(destinationLocation)}" target="_blank" rel="noopener">Open turn-by-turn directions</a>`;
+      } catch (error) {
+        navigation.innerHTML =
+          `<strong>Destination: ${destinationLocation.name}</strong>` +
+          `In-map routing unavailable.<br>` +
+          `<a href="${directionsUrl(destinationLocation)}" target="_blank" rel="noopener">Open turn-by-turn directions</a>`;
+        console.warn("Route unavailable:", error);
+      }
+    }
+
+    function showDisasterRoutes(type) {
+      if (routeLine) {
+        map.removeLayer(routeLine);
+        routeLine = null;
+      }
+
+      const routeList = document.getElementById("route-list");
+      const routes = responseRoutes.filter(route => route.route_type === type);
+      routeList.replaceChildren();
+
+      routes.forEach(route => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "route-item";
+        item.innerHTML =
+          `<strong>${route.name}</strong>` +
+          `${route.origin_name} → ${route.destination_name}<br>` +
+          `Priority ${route.priority}`;
+        item.addEventListener("click", () => showRouteGeometry(route));
+        routeList.appendChild(item);
+      });
+
+      routes.slice(0, 1).forEach(showRouteGeometry);
+    }
+
+    async function showRouteGeometry(route) {
+      if (routeLine) {
+        map.removeLayer(routeLine);
+        routeLine = null;
+      }
+
+      const navigation = document.getElementById("navigation");
+      navigation.classList.add("visible");
+      navigation.innerHTML =
+        `<strong>${route.route_type.toUpperCase()} route: ${route.name}</strong>` +
+        `${route.origin_name} → ${route.destination_name}<br>` +
+        `${route.notes || "Planning route"}<br>` +
+        `Priority ${route.priority}`;
+
+      const origin = [route.origin_longitude, route.origin_latitude];
+      const destination = [route.destination_longitude, route.destination_latitude];
+      try {
+        const response = await fetch(
+          `https://router.project-osrm.org/route/v1/driving/${origin.join(",")};${destination.join(",")}?overview=full&geometries=geojson`
+        );
+        if (response.ok) {
+          const data = await response.json();
+          if (data.routes && data.routes[0]) {
+            const osrmRoute = data.routes[0];
+            routeLine = L.geoJSON(osrmRoute.geometry, {
+              style: {
+                color: routeColors[route.route_type] || "#087eaf",
+                weight: 6,
+                opacity: 0.9,
+                dashArray: route.route_type === "evacuation" ? "10,8" : undefined
+              }
+            }).addTo(map);
+            map.fitBounds(routeLine.getBounds().pad(0.25));
+            navigation.innerHTML +=
+              `<br>${(osrmRoute.distance / 1000).toFixed(1)} km · ` +
+              `${Math.round(osrmRoute.duration / 60)} min estimated`;
+            return;
+          }
+        }
+      } catch (error) {
+        console.warn("Disaster route OSRM unavailable:", error);
+      }
+
+      if (route.geojson) {
+        routeLine = L.geoJSON(route.geojson, {
+          style: {
+            color: routeColors[route.route_type] || "#087eaf",
+            weight: 5,
+            opacity: 0.9,
+            dashArray: "8,8"
+          }
+        }).addTo(map);
+        map.fitBounds(routeLine.getBounds().pad(0.25));
+      }
+    }
+
+    function icon(category) {
+      return L.divIcon({
+        className: "",
+        html: `<div style="width:18px;height:18px;border-radius:50%;background:${colors[category] || "#64748b"};border:3px solid white;box-shadow:0 2px 7px rgba(0,0,0,.35)"></div>`,
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+    });
+    }
+
+    function render() {
+      markers.clearLayers();
+      allMarkers = [];
+      const category = document.getElementById("category").value;
+      const query = document.getElementById("search").value.trim().toLowerCase();
+      const visible = services.filter(service =>
+        (category === "all" || service.category === category) &&
+        (!query || `${service.name} ${service.city} ${service.category}`.toLowerCase().includes(query))
+      );
+
+      visible.forEach(service => {
+        const marker = L.marker([service.lat, service.lng], { icon: icon(service.category) })
+          .bindPopup(service.source_url
+            ? `<strong>${service.name}</strong><br>${service.category}<br>${service.city}<br><a href="${service.source_url}" target="_blank" rel="noopener">Open Copernicus activation</a>`
+            : `<strong>${service.name}</strong><br>${service.category}<br>${service.city}`);
+        marker.on("click", () => setDestination(service));
+        markers.addLayer(marker);
+        allMarkers.push(marker);
+      });
+
+      if (liveDataLoaded) {
+        const visibleActivations = visible.filter(service => service.category === "Copernicus EMS").length;
+        const visibleServices = visible.length - visibleActivations;
+        document.getElementById("summary").textContent =
+          `Live PostGIS: ${visibleServices} services` +
+          (copernicusActivationsLoaded ? ` · ${visibleActivations} Copernicus EMS activations` : "") +
+          ` shown`;
+      } else {
+        document.getElementById("summary").textContent =
+          `Demo data: ${visible.length} of ${services.length} services shown`;
+      }
+      if (visible.length) {
+        const group = L.featureGroup(allMarkers);
+        map.fitBounds(group.getBounds().pad(0.18), { maxZoom: 12 });
+      }
+    }
+
+    document.getElementById("search").addEventListener("input", render);
+    document.getElementById("category").addEventListener("change", render);
+    document.getElementById("reset").addEventListener("click", () => {
+      document.getElementById("search").value = "";
+      document.getElementById("category").value = "all";
+      destinationLocation = null;
+      if (routeLine) {
+        map.removeLayer(routeLine);
+        routeLine = null;
+      }
+      document.getElementById("navigation").className = "navigation";
+      document.getElementById("navigation").innerHTML = "";
+      map.setView([53.3498, -6.2603], 6);
+      render();
+    });
+    document.getElementById("locate").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        document.getElementById("summary").textContent = "Geolocation is not supported by this browser.";
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(position => {
+        originLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
+        map.setView([originLocation.lat, originLocation.lng], 12);
+        if (originMarker) map.removeLayer(originMarker);
+        originMarker = L.circleMarker([originLocation.lat, originLocation.lng], {
+          radius: 8, color: "#fff", weight: 2, fillColor: "#0078d4", fillOpacity: 1
+        }).addTo(map).bindPopup("Your location").openPopup();
+        if (destinationLocation) calculateRoute();
+      }, () => {
+        document.getElementById("summary").textContent = "Location permission was not granted.";
+      });
+    });
+
+    const legend = document.getElementById("legend");
+    Object.entries(colors).forEach(([category, color]) => {
+      const row = document.createElement("div");
+      row.className = "legend-row";
+      row.innerHTML = `<span class="dot" style="background:${color}"></span><span>${category}</span>`;
+      legend.appendChild(row);
+    });
+
+    render();
+
+    async function loadLiveServices() {
+      const summary = document.getElementById("summary");
+      try {
+        const response = await fetch("http://127.0.0.1:3000/service_map?select=id,name,category,city,latitude,longitude&order=name");
+        if (!response.ok) throw new Error(`PostgREST returned ${response.status}`);
+
+        const liveServices = await response.json();
+        if (!Array.isArray(liveServices) || liveServices.length === 0) {
+          throw new Error("No PostGIS records returned");
+        }
+
+        services = liveServices
+          .filter(service => Number.isFinite(Number(service.latitude)) && Number.isFinite(Number(service.longitude)))
+          .map(service => ({
+            id: service.id,
+            name: service.name,
+            category: service.category,
+            city: service.city,
+            lat: Number(service.latitude),
+            lng: Number(service.longitude)
+          }));
+
+        if (services.length === 0) throw new Error("No valid service coordinates");
+        liveDataLoaded = true;
+
+        try {
+          const copernicusResponse = await fetch(
+            "http://127.0.0.1:3000/copernicus_ems_map?select=activation_code,title,event_type,country,activation_date,source_url,latitude,longitude&order=activation_date.desc"
+          );
+          if (!copernicusResponse.ok) throw new Error(`Copernicus EMS view returned ${copernicusResponse.status}`);
+
+          const activations = await copernicusResponse.json();
+          if (Array.isArray(activations) && activations.length > 0) {
+            const copernicusServices = activations
+              .filter(activation => Number.isFinite(Number(activation.latitude)) && Number.isFinite(Number(activation.longitude)))
+              .map(activation => ({
+                id: activation.activation_code,
+                name: `${activation.activation_code} - ${activation.title}`,
+                category: "Copernicus EMS",
+                city: activation.country,
+                lat: Number(activation.latitude),
+                lng: Number(activation.longitude),
+                source_url: activation.source_url
+              }));
+
+            if (copernicusServices.length > 0) {
+              services = [...services, ...copernicusServices];
+              copernicusActivationsLoaded = true;
+            }
+          }
+        } catch (error) {
+          console.warn("Copernicus EMS spatial data unavailable:", error);
+        }
+
+        try {
+          const aoiResponse = await fetch(
+            "http://127.0.0.1:3000/emsr860_aoi_map?select=name,geojson,latitude,longitude"
+          );
+          if (!aoiResponse.ok) throw new Error(`EMSR860 AOI view returned ${aoiResponse.status}`);
+
+          const aois = await aoiResponse.json();
+          if (Array.isArray(aois) && aois.length > 0) {
+            if (emsr860Layer) map.removeLayer(emsr860Layer);
+            emsr860Layer = L.geoJSON(
+              {
+                type: "FeatureCollection",
+                features: aois.map(aoi => ({
+                  type: "Feature",
+                  properties: { name: aoi.name },
+                  geometry: aoi.geojson
+                }))
+              },
+              {
+                style: {
+                  color: "#f5a623",
+                  weight: 2,
+                  fillColor: "#f5a623",
+                  fillOpacity: 0.18
+                },
+                onEachFeature(feature, layer) {
+                  layer.bindPopup(
+                    `<strong>${feature.properties.name}</strong><br>Copernicus EMSR860 AOI<br>` +
+                    `<a href="https://mapping.emergency.copernicus.eu/activations/EMSR860/aois" target="_blank" rel="noopener">View official AOI data</a>`
+                  );
+                }
+              }
+            ).addTo(map);
+          }
+        } catch (error) {
+          console.warn("EMSR860 AOI boundaries unavailable:", error);
+        }
+
+        try {
+          const networkResponse = await fetch(
+            "http://127.0.0.1:3000/emsr860_disaster_network?select=network_id,name,category,county,affected_area,distance_km,location&order=distance_km"
+          );
+          if (!networkResponse.ok) throw new Error(`Disaster network returned ${networkResponse.status}`);
+          disasterNetwork = await networkResponse.json();
+
+          disasterNetwork.forEach(node => {
+            if (!node.location || !node.location.coordinates) return;
+            const [lng, lat] = node.location.coordinates;
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+            if (!services.some(service => service.name === node.name)) {
+              services.push({
+                id: node.network_id,
+                name: node.name,
+                category: node.category,
+                city: node.county,
+                lat,
+                lng,
+                affectedArea: node.affected_area,
+                distanceKm: Number(node.distance_km)
+              });
+            }
+          });
+          colors["Planning Hub"] = "#9b6dba";
+          copernicusActivationsLoaded = true;
+        } catch (error) {
+          console.warn("EMSR860 disaster network unavailable:", error);
+        }
+
+        try {
+          const routesResponse = await fetch(
+            "http://127.0.0.1:3000/emsr860_response_routes_map?select=id,route_type,name,origin_name,destination_name,priority,notes,origin_latitude,origin_longitude,destination_latitude,destination_longitude,geojson&order=priority"
+          );
+          if (!routesResponse.ok) throw new Error(`Response routes returned ${routesResponse.status}`);
+          responseRoutes = await routesResponse.json();
+
+          const panel = document.getElementById("command-panel");
+          panel.classList.add("visible");
+          document.querySelectorAll("[data-route-type]").forEach(button => {
+            button.onclick = () => showDisasterRoutes(button.dataset.routeType);
+          });
+          showDisasterRoutes("rescue");
+        } catch (error) {
+          console.warn("EMSR860 response routes unavailable:", error);
+        }
+
+        const liveCategories = [...new Set(services.map(service => service.category))];
+        liveCategories.forEach(category => {
+          if (!colors[category]) colors[category] = "#64748b";
+        });
+
+        legend.replaceChildren();
+        Object.entries(colors).forEach(([category, color]) => {
+          if (!liveCategories.includes(category) && category !== "Disaster Response") return;
+          const row = document.createElement("div");
+          row.className = "legend-row";
+          row.innerHTML = `<span class="dot" style="background:${color}"></span><span>${category}</span>`;
+          legend.appendChild(row);
+        });
+
+        const activationCount = services.filter(service => service.category === "Copernicus EMS").length;
+        summary.textContent = `Live PostGIS: ${services.length - activationCount} services` +
+          (copernicusActivationsLoaded ? ` · ${activationCount} Copernicus EMS activations` : "");
+        render();
+      } catch (error) {
+        summary.textContent = `Demo data shown - live API unavailable`;
+        console.warn("EU_Space live data unavailable:", error);
+      }
+    }
+
+    loadLiveServices();
+  </script>
+</body>
+</html>

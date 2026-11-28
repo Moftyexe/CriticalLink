@@ -1,0 +1,41 @@
+services:
+  eu_space:
+    image: postgis/postgis:17-3.5
+    container_name: EU_Space
+    entrypoint: ["/usr/local/bin/eu-space-team-entrypoint.sh"]
+    environment:
+      POSTGRES_USER: sentinel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: EIP
+    ports:
+      - "${TEAM_BIND_ADDRESS:-127.0.0.1}:${TEAM_POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - eu_space_postgres:/var/lib/postgresql/data
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+      - ./docker/team-entrypoint.sh:/usr/local/bin/eu-space-team-entrypoint.sh:ro
+      - ./docker/pg_hba.team.conf:/run/eu-space/pg_hba.conf:ro
+      - ./certs:/run/eu-space/certs:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sentinel -d EIP"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  eu_space_api:
+    image: postgrest/postgrest:v12.2.12
+    container_name: EU_Space_API
+    environment:
+      PGRST_DB_URI: postgres://sentinel:${POSTGRES_PASSWORD}@eu_space:5432/EIP
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: eu_space_web
+      PGRST_SERVER_PORT: 3000
+    ports:
+      - "${TEAM_API_BIND_ADDRESS:-127.0.0.1}:${TEAM_API_PORT:-3000}:3000"
+    depends_on:
+      eu_space:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  eu_space_postgres:

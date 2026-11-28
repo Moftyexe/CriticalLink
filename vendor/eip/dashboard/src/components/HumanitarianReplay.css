@@ -1,0 +1,10 @@
+.cl-replay { margin: 1rem; padding: 1rem; border: 1px solid #687589; border-radius: .75rem; }
+.cl-replay summary { cursor: pointer; font-weight: 700; }
+.cl-replay ul, .cl-replay ol { padding-left: 1.5rem; }
+.cl-replay p { margin: .65rem 0; }
+.cl-replay a { color: #8cdbf2; }
+.cl-map { position: relative; height: clamp(16rem, 42vh, 28rem); border-radius: .5rem; overflow: hidden; }
+.cl-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.cl-controls button, .cl-replay > button { padding: .55rem .8rem; border: 1px solid #687589; border-radius: .4rem; }
+.cl-controls button:disabled { opacity: .6; }
+

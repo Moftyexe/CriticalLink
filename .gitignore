@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+certs/
+*.pem
+*.key
+.criticallink/
+.venv/
+**/__pycache__/
+.pytest_cache/
+**/node_modules/
+**/dist/
+**/test-results/
+**/*.tsbuildinfo

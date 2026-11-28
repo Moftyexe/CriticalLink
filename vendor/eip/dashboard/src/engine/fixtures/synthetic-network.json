@@ -1,0 +1,164 @@
+{
+  "datasetVersion": "synthetic-roads-1",
+  "snapshotVersion": "synthetic-snapshot-1",
+  "synthetic": true,
+  "nodes": [
+    {
+      "id": "origin",
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "bridge-end",
+      "position": [
+        0.001,
+        0
+      ]
+    },
+    {
+      "id": "detour",
+      "position": [
+        0.001,
+        0.001
+      ]
+    },
+    {
+      "id": "clinic",
+      "position": [
+        0.002,
+        0
+      ]
+    },
+    {
+      "id": "isolated",
+      "position": [
+        0.003,
+        0.002
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "bridge",
+      "assetId": "synthetic-bridge",
+      "source": "origin",
+      "target": "bridge-end",
+      "lengthMetres": 112,
+      "travelTimeSeconds": 30,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            0,
+            0
+          ],
+          [
+            0.001,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "parallel",
+      "assetId": "synthetic-bridge",
+      "source": "origin",
+      "target": "bridge-end",
+      "lengthMetres": 130,
+      "travelTimeSeconds": 40,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            0,
+            0
+          ],
+          [
+            0.001,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "bridge-exit",
+      "assetId": "synthetic-bridge-exit",
+      "source": "bridge-end",
+      "target": "clinic",
+      "lengthMetres": 112,
+      "travelTimeSeconds": 30,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            0.001,
+            0
+          ],
+          [
+            0.002,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "detour-in",
+      "assetId": "synthetic-detour-in",
+      "source": "origin",
+      "target": "detour",
+      "lengthMetres": 158,
+      "travelTimeSeconds": 16,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            0,
+            0
+          ],
+          [
+            0.001,
+            0.001
+          ]
+        ]
+      }
+    },
+    {
+      "id": "detour-out",
+      "assetId": "synthetic-detour-out",
+      "source": "detour",
+      "target": "clinic",
+      "lengthMetres": 158,
+      "travelTimeSeconds": 16,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            0.001,
+            0.001
+          ],
+          [
+            0.002,
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "synthetic-clinic",
+      "name": "Synthetic clinic",
+      "kind": "clinic",
+      "accessNodeId": "clinic",
+      "location": {
+        "type": "Point",
+        "coordinates": [
+          0.002,
+          0
+        ]
+      }
+    }
+  ]
+}
