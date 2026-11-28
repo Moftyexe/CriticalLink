@@ -112,7 +112,7 @@ The connection pill polls `GET /health` and distinguishes four states:
 - backend unreachable
 - mock demonstration
 
-`navigator.onLine` is only used to detect a missing network; it is never treated as proof that the backend is reachable. When the backend becomes unreachable, the last retrieved data stays on screen under a staleness banner that shows the retrieval time, and submissions and reassessment are disabled. The map renders without tiles. The CARTO basemap is optional and needs internet. Complete isolated-device operation is **not** claimed.
+`navigator.onLine` is only used to detect a missing network; it is never treated as proof that the backend is reachable. When the backend becomes unreachable, the last retrieved data stays on screen under a staleness banner that shows the retrieval time, and submissions and reassessment are disabled. The map renders without tiles. The Esri dark grey basemap is optional and needs internet. Complete isolated-device operation is **not** claimed.
 
 ## Status
 

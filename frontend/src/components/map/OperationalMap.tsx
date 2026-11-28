@@ -24,17 +24,19 @@ function baseStyle(basemap: boolean): StyleSpecification {
     version: 8,
     sources: basemap
       ? {
-          carto: {
+          // Keyless dark basemap. (CARTO basemaps now return "API key required" watermark tiles.)
+          basemap: {
             type: "raster",
-            tiles: ["a", "b", "c"].map((s) => `https://${s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}.png`),
+            tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"],
             tileSize: 256,
-            attribution: "© OpenStreetMap contributors © CARTO",
+            maxzoom: 16,
+            attribution: "Tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap contributors",
           },
         }
       : {},
     layers: [
       { id: "background", type: "background", paint: { "background-color": "#0a121d" } },
-      ...(basemap ? [{ id: "basemap", type: "raster" as const, source: "carto", paint: { "raster-opacity": 0.85 } }] : []),
+      ...(basemap ? [{ id: "basemap", type: "raster" as const, source: "basemap", paint: { "raster-opacity": 0.9 } }] : []),
     ],
   };
 }
@@ -196,7 +198,7 @@ export function OperationalMap({ layers, bounds, onFeatureClick, pickMode, onPic
           <button type="button" className="icon-btn" onClick={() => setLegendOpen((o) => !o)} aria-expanded={legendOpen}>
             <Layers size={14} /> <span>Evidence layers</span>
           </button>
-          <button type="button" className="icon-btn" onClick={toggleBasemap} title="Basemap tiles are fetched from CARTO and need internet access">
+          <button type="button" className="icon-btn" onClick={toggleBasemap} title="Basemap tiles are fetched from Esri and need internet access">
             <MapIcon size={14} /> <span>{basemap ? "Basemap on" : "Basemap off"}</span>
           </button>
         </div>
