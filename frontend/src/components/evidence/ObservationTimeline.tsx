@@ -30,7 +30,8 @@ export function ObservationTimeline({ items, markers }: { items: Evidence[]; mar
   }, [timed, markers]);
 
   if (!timed.length) return <p className="muted">No timed observations.</p>;
-  const pct = (iso: string) => `${((Date.parse(iso) - start) / (end - start)) * 100}%`;
+  const frac = (iso: string) => (Date.parse(iso) - start) / (end - start);
+  const pct = (iso: string) => `${frac(iso) * 100}%`;
   const ticks = Array.from({ length: 6 }, (_, i) => new Date(start + ((end - start) * i) / 5).toISOString());
 
   return (
@@ -45,7 +46,10 @@ export function ObservationTimeline({ items, markers }: { items: Evidence[]; mar
       <div className="timeline-rows">
         {markers.map((m, index) => (
           <div key={m.label} className={`timeline-marker tone-${m.tone}`} style={{ left: pct(m.at) }}>
-            <span style={{ top: index % 2 ? 13 : 0, right: index % 2 ? 4 : undefined, left: index % 2 ? "auto" : undefined }}>{m.label}</span>
+            {/* Labels near the right edge sit to the left of their line so they are not clipped. */}
+            <span className={frac(m.at) > 0.6 ? "flip" : undefined} style={{ top: index % 2 ? 13 : 0 }}>
+              {m.label}
+            </span>
           </div>
         ))}
         {timed.map((e) => {

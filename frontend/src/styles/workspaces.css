@@ -1600,3 +1600,134 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ===================== Map-first workspaces ===================== */
+.map-workspace {
+  max-width: none;
+  height: calc(100vh - var(--topbar-h));
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  gap: var(--sp-3);
+}
+
+.map-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 420px);
+  gap: var(--sp-3);
+}
+
+.map-layout .map-frame {
+  height: 100%;
+  min-height: 0;
+}
+
+.map-layout .map-frame .op-map {
+  height: 100% !important;
+  min-height: 0;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.rail-panel {
+  flex-shrink: 0;
+}
+
+.rail-panel > .tabs {
+  padding: 0 var(--sp-2);
+}
+
+.rail-panel > .tabs button {
+  padding: 9px 9px;
+  font-size: var(--fs-sm);
+}
+
+.rail-panel > .state {
+  margin: var(--sp-3);
+}
+
+.rail-panel .decision {
+  border: 0;
+  border-top: 3px solid var(--decision-tone, var(--slate));
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.rail .stepper {
+  flex-shrink: 0;
+}
+
+.rail .stepper-label {
+  font-size: var(--fs-xs);
+}
+
+/* Timeline stacked for the narrow rail: label above each track */
+.rail .timeline {
+  --label-w: 0px;
+}
+
+.rail .timeline-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 4px 0;
+}
+
+.rail .timeline-label {
+  width: auto;
+  padding-right: 0;
+  font-size: var(--fs-xs);
+}
+
+.rail .timeline-track {
+  width: 100%;
+  flex: none;
+}
+
+.rail .timeline-axis span {
+  font-size: 9.5px;
+}
+
+.rail .timeline-key {
+  gap: 4px 10px;
+}
+
+@media (max-width: 1180px) {
+  .map-workspace {
+    height: auto;
+  }
+  .map-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .map-layout .map-frame {
+    height: 65vh;
+    min-height: 380px;
+  }
+  .rail {
+    overflow: visible;
+  }
+}
+
+/* Timeline edge labels stay inside the panel */
+.timeline-axis span:first-child {
+  transform: none;
+}
+
+.timeline-axis span:last-child {
+  transform: translateX(-100%);
+}
+
+.timeline-marker span.flip {
+  left: auto;
+  right: 4px;
+}
+
+.timeline {
+  overflow: hidden;
+}

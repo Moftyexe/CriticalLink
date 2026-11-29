@@ -14,12 +14,13 @@ import { formatTimeUtc } from "../../components/common/format";
 import { navigate } from "../../hooks/useHashRoute";
 import { CELTIC_SEA_BOUNDS, maritimeLayers } from "./layers";
 
-type Tab = "timeline" | "discrepancies" | "sources";
+type Tab = "decision" | "timeline" | "discrepancies" | "sources";
 
+/** Map-first workspace: the map fills the screen; everything else lives in the right rail. */
 export function MaritimeWorkspace() {
   const { openEvidence } = useApp();
   const ws = useScenarioWorkspace(MARITIME_SCENARIO_ID);
-  const [tab, setTab] = useState<Tab>("timeline");
+  const [tab, setTab] = useState<Tab>("decision");
   const scenario = ws.scenario.data;
   const evidence = ws.evidence.data ?? [];
   const decision = ws.decision;
@@ -39,6 +40,15 @@ export function MaritimeWorkspace() {
   const unassessed = evidence.filter((e) => decision && !decision.evidenceIds.includes(e.id));
   const writeDisabled = ws.offline || !!ws.busy;
   const openDiscrepancies = decision?.assessments.filter((a) => a.assessment.status !== "discrepancy_explained" && a.assessment.status !== "consistent").length ?? 0;
+  const evaluate = async () => {
+    if (await ws.evaluate()) setTab("decision");
+  };
+  const retrieve = async () => {
+    if (await ws.retrieveAdditionalEvidence()) setTab("sources");
+  };
+  const reassess = async () => {
+    if (await ws.reassessWithEvidence(unassessed.map((e) => e.id))) setTab("decision");
+  };
 
   const steps: WorkflowStep[] = [
     {
@@ -46,17 +56,17 @@ export function MaritimeWorkspace() {
       detail: "Assess the evidence available at 09:00Z.",
       state: decision ? "done" : "current",
       action: (
-        <button className="btn btn-primary btn-sm" onClick={() => void ws.evaluate()} disabled={writeDisabled} data-testid="evaluate-incident">
+        <button className="btn btn-primary btn-sm" onClick={() => void evaluate()} disabled={writeDisabled} data-testid="evaluate-incident">
           {ws.busy === "evaluate" ? <Loader2 size={13} className="spin" /> : <Play size={13} />} Assess incident
         </button>
       ),
     },
     {
-      label: "New evidence",
+      label: "Evidence",
       detail: "Request the second AIS feed and the operator's fault location.",
       state: !decision ? "pending" : unassessed.length || decision.supersedes ? "done" : "current",
       action: (
-        <button className="btn btn-primary btn-sm" onClick={() => void ws.retrieveAdditionalEvidence()} disabled={writeDisabled} data-testid="retrieve-evidence">
+        <button className="btn btn-primary btn-sm" onClick={() => void retrieve()} disabled={writeDisabled} data-testid="retrieve-evidence">
           {ws.busy === "retrieve" ? <Loader2 size={13} className="spin" /> : <DownloadCloud size={13} />} Retrieve evidence
         </button>
       ),
@@ -66,7 +76,7 @@ export function MaritimeWorkspace() {
       detail: `${unassessed.length} new item${unassessed.length === 1 ? "" : "s"} not yet assessed.`,
       state: !decision || (!unassessed.length && !decision.supersedes) ? "pending" : unassessed.length ? "current" : "done",
       action: (
-        <button className="btn btn-primary btn-sm" onClick={() => void ws.reassessWithEvidence(unassessed.map((e) => e.id))} disabled={writeDisabled} data-testid="reassess-maritime">
+        <button className="btn btn-primary btn-sm" onClick={() => void reassess()} disabled={writeDisabled} data-testid="reassess-maritime">
           {ws.busy === "reassess" ? <Loader2 size={13} className="spin" /> : <RefreshCw size={13} />} Reassess
         </button>
       ),
@@ -89,43 +99,58 @@ export function MaritimeWorkspace() {
   ];
 
   return (
-    <div className="workspace">
+    <div className="workspace map-workspace">
       <ScenarioHeader scenario={scenario} />
 
-      <div className="ws-grid">
-        <div className="ws-main">
-          <div className="map-frame">
-            <OperationalMap
-              layers={layers}
-              bounds={CELTIC_SEA_BOUNDS}
-              ariaLabel="Maritime incident map"
-              onFeatureClick={({ properties }) => typeof properties.evidenceId === "string" && openEvidence(properties.evidenceId, decision?.id)}
-            />
-          </div>
+      <div className="map-layout">
+        <div className="map-frame">
+          <OperationalMap
+            layers={layers}
+            bounds={CELTIC_SEA_BOUNDS}
+            ariaLabel="Maritime incident map"
+            onFeatureClick={({ properties }) => typeof properties.evidenceId === "string" && openEvidence(properties.evidenceId, decision?.id)}
+          />
+        </div>
 
-          <section className="panel">
+        <aside className="rail" aria-label="Decision and workflow">
+          <WorkflowSteps steps={steps} />
+          {ws.actionError ? <ErrorState error={ws.actionError} compact /> : null}
+
+          <section className="panel rail-panel">
             <Tabs<Tab>
               tabs={[
+                { id: "decision", label: "Decision" },
                 { id: "timeline", label: "Timeline" },
-                { id: "discrepancies", label: decision ? `Discrepancies (${openDiscrepancies})` : "Discrepancies" },
+                { id: "discrepancies", label: decision ? `Issues (${openDiscrepancies})` : "Issues" },
                 { id: "sources", label: `Sources (${evidence.length})` },
               ]}
               active={tab}
               onChange={setTab}
             />
-            <div className="panel-body">
-              {tab === "timeline" &&
-                (ws.evidence.loading && !evidence.length ? (
-                  <LoadingState />
-                ) : (
-                  <>
-                    <ObservationTimeline items={evidence} markers={markers} />
-                    <p className="muted small">Satellite products arrive hours after acquisition. Sentinel-1 gives snapshots, not continuous monitoring.</p>
-                  </>
-                ))}
 
-              {tab === "discrepancies" &&
-                (!decision ? (
+            {tab === "decision" &&
+              (ws.decisionLoading && !decision ? (
+                <LoadingState label="Restoring decision record" />
+              ) : ws.decisionError ? (
+                <ErrorState error={ws.decisionError} />
+              ) : decision ? (
+                <DecisionPanel decision={decision} previous={ws.previous} />
+              ) : (
+                <div className="panel-body">
+                  <EmptyState title="No assessment yet">Assess the incident to see the proposed review action.</EmptyState>
+                </div>
+              ))}
+
+            {tab === "timeline" && (
+              <div className="panel-body">
+                {ws.evidence.loading && !evidence.length ? <LoadingState /> : <ObservationTimeline items={evidence} markers={markers} />}
+                <p className="muted small">Satellite products arrive hours after acquisition. Sentinel-1 gives snapshots, not continuous monitoring.</p>
+              </div>
+            )}
+
+            {tab === "discrepancies" && (
+              <div className="panel-body">
+                {!decision ? (
                   <EmptyState title="Not yet assessed" />
                 ) : (
                   <ul className="discrepancy-list">
@@ -139,9 +164,12 @@ export function MaritimeWorkspace() {
                       </li>
                     ))}
                   </ul>
-                ))}
+                )}
+              </div>
+            )}
 
-              {tab === "sources" && (
+            {tab === "sources" && (
+              <div className="panel-body">
                 <ul className="report-list">
                   {evidence.map((e) => (
                     <li key={e.id}>
@@ -158,26 +186,10 @@ export function MaritimeWorkspace() {
                     </li>
                   ))}
                 </ul>
-              )}
-            </div>
+              </div>
+            )}
           </section>
-        </div>
-
-        <div className="ws-side">
-          <WorkflowSteps steps={steps} />
-          {ws.actionError ? <ErrorState error={ws.actionError} compact /> : null}
-          {ws.decisionLoading && !decision ? (
-            <LoadingState label="Restoring decision record" />
-          ) : ws.decisionError ? (
-            <ErrorState error={ws.decisionError} />
-          ) : decision ? (
-            <DecisionPanel decision={decision} previous={ws.previous} />
-          ) : (
-            <div className="decision decision-empty">
-              <EmptyState title="No assessment yet">Assess the incident to see the proposed review action.</EmptyState>
-            </div>
-          )}
-        </div>
+        </aside>
       </div>
     </div>
   );

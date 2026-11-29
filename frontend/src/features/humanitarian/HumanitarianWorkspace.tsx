@@ -14,13 +14,14 @@ import { ReportForm } from "../reporting/ReportForm";
 import { humanitarianLayers, LEINSTER_BOUNDS } from "./layers";
 import { navigate } from "../../hooks/useHashRoute";
 
-type Tab = "options" | "observations";
+type Tab = "decision" | "options" | "observations";
 
+/** Map-first workspace: the map fills the screen; everything else lives in the right rail. */
 export function HumanitarianWorkspace() {
   const { api, openEvidence } = useApp();
   const ws = useScenarioWorkspace(HUMANITARIAN_SCENARIO_ID, { services: true });
   const [focusedActionId, setFocusedActionId] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>("options");
+  const [tab, setTab] = useState<Tab>("decision");
   const [formOpen, setFormOpen] = useState(false);
   const [picking, setPicking] = useState(false);
   const [draft, setDraft] = useState<[number, number] | null>(null);
@@ -47,6 +48,15 @@ export function HumanitarianWorkspace() {
     setTab("observations");
     setFormOpen(true);
   };
+  const evaluate = async () => {
+    if (await ws.evaluate()) setTab("decision");
+  };
+  const reassess = async () => {
+    if (await ws.reassessWithReports(pending.map((r) => r.id))) {
+      setFormOpen(false);
+      setTab("decision");
+    }
+  };
 
   const steps: WorkflowStep[] = [
     {
@@ -54,7 +64,7 @@ export function HumanitarianWorkspace() {
       detail: "Ask the backend to assess the candidate corridors.",
       state: decision ? "done" : "current",
       action: (
-        <button className="btn btn-primary btn-sm" onClick={() => void ws.evaluate()} disabled={writeDisabled} data-testid="evaluate-baseline">
+        <button className="btn btn-primary btn-sm" onClick={() => void evaluate()} disabled={writeDisabled} data-testid="evaluate-baseline">
           {ws.busy === "evaluate" ? <Loader2 size={13} className="spin" /> : <Play size={13} />} Evaluate baseline
         </button>
       ),
@@ -74,7 +84,7 @@ export function HumanitarianWorkspace() {
       detail: `${pending.length} new report${pending.length === 1 ? "" : "s"} not yet assessed.`,
       state: !decision || (!pending.length && !decision.supersedes) ? "pending" : pending.length ? "current" : "done",
       action: (
-        <button className="btn btn-primary btn-sm" onClick={() => void ws.reassessWithReports(pending.map((r) => r.id))} disabled={writeDisabled} data-testid="reassess">
+        <button className="btn btn-primary btn-sm" onClick={() => void reassess()} disabled={writeDisabled} data-testid="reassess">
           {ws.busy === "reassess" ? <Loader2 size={13} className="spin" /> : <RefreshCw size={13} />} Reassess
         </button>
       ),
@@ -92,45 +102,66 @@ export function HumanitarianWorkspace() {
   ];
 
   return (
-    <div className="workspace">
+    <div className="workspace map-workspace">
       <ScenarioHeader scenario={scenario}>
         {decision && (
-          <button className="btn btn-ghost btn-sm" onClick={() => void ws.evaluate()} disabled={writeDisabled} title="Start a new lineage from a fresh baseline">
+          <button className="btn btn-ghost btn-sm" onClick={() => void evaluate()} disabled={writeDisabled} title="Start a new lineage from a fresh baseline">
             <RefreshCw size={13} /> New baseline
           </button>
         )}
       </ScenarioHeader>
 
-      <div className="ws-grid">
-        <div className="ws-main">
-          <div className="map-frame">
-            <OperationalMap
-              layers={layers}
-              bounds={LEINSTER_BOUNDS}
-              ariaLabel="Humanitarian operational map"
-              pickMode={picking}
-              onPick={(c) => {
-                setDraft(c);
-                setPicking(false);
-              }}
-              onFeatureClick={({ properties }) => {
-                if (typeof properties.evidenceId === "string") openEvidence(properties.evidenceId, decision?.id);
-                else if (typeof properties.actionId === "string") setFocusedActionId(properties.actionId);
-              }}
-            />
-          </div>
+      <div className="map-layout">
+        <div className="map-frame">
+          <OperationalMap
+            layers={layers}
+            bounds={LEINSTER_BOUNDS}
+            ariaLabel="Humanitarian operational map"
+            pickMode={picking}
+            onPick={(c) => {
+              setDraft(c);
+              setPicking(false);
+            }}
+            onFeatureClick={({ properties }) => {
+              if (typeof properties.evidenceId === "string") openEvidence(properties.evidenceId, decision?.id);
+              else if (typeof properties.actionId === "string") {
+                setFocusedActionId(properties.actionId);
+                setTab("options");
+              }
+            }}
+          />
+        </div>
 
-          <section className="panel">
+        <aside className="rail" aria-label="Decision and workflow">
+          <WorkflowSteps steps={steps} />
+          {ws.actionError && !formOpen ? <ErrorState error={ws.actionError} compact /> : null}
+
+          <section className="panel rail-panel">
             <Tabs<Tab>
               tabs={[
-                { id: "options", label: `Response options (${scenario.candidates.length})` },
-                { id: "observations", label: `Ground observations (${reports.length})` },
+                { id: "decision", label: "Decision" },
+                { id: "options", label: `Options (${scenario.candidates.length})` },
+                { id: "observations", label: `Observations (${reports.length})` },
               ]}
               active={tab}
               onChange={setTab}
             />
-            <div className="panel-body">
-              {tab === "options" && (
+
+            {tab === "decision" &&
+              (ws.decisionLoading && !decision ? (
+                <LoadingState label="Restoring decision record" />
+              ) : ws.decisionError ? (
+                <ErrorState error={ws.decisionError} />
+              ) : decision ? (
+                <DecisionPanel decision={decision} previous={ws.previous} focusedActionId={focusedActionId} onFocusAction={setFocusedActionId} />
+              ) : (
+                <div className="panel-body">
+                  <EmptyState title="No decision yet">Evaluate the baseline to see the first recommendation.</EmptyState>
+                </div>
+              ))}
+
+            {tab === "options" && (
+              <div className="panel-body">
                 <ul className="option-list">
                   {scenario.candidates.map((candidate) => {
                     const entry = decision?.assessments.find((a) => a.actionId === candidate.id);
@@ -162,10 +193,13 @@ export function HumanitarianWorkspace() {
                     );
                   })}
                 </ul>
-              )}
+                <p className="muted small">Straight connectors between simulated hubs, not driving routes.</p>
+              </div>
+            )}
 
-              {tab === "observations" &&
-                (formOpen ? (
+            {tab === "observations" && (
+              <div className="panel-body">
+                {formOpen ? (
                   <div className="inline-form">
                     <div className="inline-form-head">
                       <strong>New ground observation</strong>
@@ -222,26 +256,11 @@ export function HumanitarianWorkspace() {
                       <MessageSquarePlus size={13} /> Add observation
                     </button>
                   </>
-                ))}
-            </div>
+                )}
+              </div>
+            )}
           </section>
-        </div>
-
-        <div className="ws-side">
-          <WorkflowSteps steps={steps} />
-          {ws.actionError && !formOpen ? <ErrorState error={ws.actionError} compact /> : null}
-          {ws.decisionLoading && !decision ? (
-            <LoadingState label="Restoring decision record" />
-          ) : ws.decisionError ? (
-            <ErrorState error={ws.decisionError} />
-          ) : decision ? (
-            <DecisionPanel decision={decision} previous={ws.previous} focusedActionId={focusedActionId} onFocusAction={setFocusedActionId} />
-          ) : (
-            <div className="decision decision-empty">
-              <EmptyState title="No decision yet">Evaluate the baseline to see the first recommendation.</EmptyState>
-            </div>
-          )}
-        </div>
+        </aside>
       </div>
     </div>
   );
