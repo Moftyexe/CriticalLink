@@ -1,5 +1,5 @@
 import type { Feature, FeatureCollection } from "geojson";
-import type { MapLayerSpec } from "../../components/map/types";
+import type { MapLabel, MapLayerSpec } from "../../components/map/types";
 import type { DecisionResult, Evidence, Scenario } from "../../types/contracts";
 
 const fc = (features: Feature[]): FeatureCollection => ({ type: "FeatureCollection", features });
@@ -194,4 +194,52 @@ export function maritimeLayers(scenario: Scenario, evidence: Evidence[], decisio
       note: "An unmatched detection means no AIS record was correlated. It does not establish intent.",
     },
   ];
+}
+
+const hhmm = (t: string) => `${t.slice(11, 16)}Z`;
+
+/**
+ * Callouts that put the backend's findings where they apply on the map.
+ * Wording follows the assessment status; nothing here is computed in the frontend.
+ */
+export function maritimeLabels(evidence: Evidence[], decision: DecisionResult | null): MapLabel[] {
+  const labels: MapLabel[] = [];
+  const status = (key: string) => decision?.assessments.find((a) => a.key === key)?.assessment.status;
+
+  // The vessel that "looks dark": the track with a reception gap, labelled at the gap.
+  const gapped = evidence.find((e) => e.kind === "ais_track" && ((e.attributes?.reception_gaps as unknown[] | undefined)?.length ?? 0) > 0);
+  if (gapped) {
+    const pts = (gapped.attributes?.positions as Position[] | undefined) ?? [];
+    const gap = (gapped.attributes?.reception_gaps as Array<{ from: string; to: string }>)[0];
+    const before = [...pts].reverse().find((p) => p.t <= gap.from);
+    const after = pts.find((p) => p.t >= gap.to);
+    if (before && after) {
+      const vessel = String(gapped.attributes?.vessel_name ?? "Vessel");
+      const at: [number, number] = [(before.lon + after.lon) / 2, (before.lat + after.lat) / 2];
+      const continuity = status("ais-continuity");
+      labels.push(
+        continuity === "discrepancy_explained"
+          ? { id: "vessel-gap", coordinates: at, tone: "blue", evidenceId: gapped.id, title: "Looked dark → explained", detail: `${vessel}: receiver coverage gap in feed A. Feed B received it throughout.` }
+          : continuity === "unresolved_discrepancy"
+            ? { id: "vessel-gap", coordinates: at, tone: "orange", evidenceId: gapped.id, title: "Looks dark?", detail: `${vessel}: gap seen by feed A only. Coverage or transponder: not yet known.` }
+            : { id: "vessel-gap", coordinates: at, tone: "slate", evidenceId: gapped.id, title: `${vessel} · AIS gap`, detail: `Feed A received nothing ${hhmm(gap.from)}–${hhmm(gap.to)}.` },
+      );
+    }
+  }
+
+  // The unmatched radar contact, once assessed.
+  const detection = evidence.find((e) => e.kind === "sar_vessel_detection" && e.geometry?.type === "Point");
+  if (detection && decision) {
+    const at = (detection.geometry as unknown as { coordinates: [number, number] }).coordinates;
+    const id = String(detection.attributes?.detection_id ?? "Detection");
+    const seen = detection.observed_at ? hhmm(detection.observed_at) : "unknown time";
+    labels.push(
+      decision.proposedActionId === "uav-survey"
+        ? { id: "detection", coordinates: at, tone: "teal", evidenceId: detection.id, title: "UAV survey target (proposed)", detail: `${id}: no AIS match in either feed. Last seen ${seen}, near the fault.` }
+        : status("radar-ais-correlation") === "unresolved_discrepancy"
+          ? { id: "detection", coordinates: at, tone: "orange", evidenceId: detection.id, title: "Unmatched radar contact", detail: `${id}: no AIS match. Seen ${seen}. Not evidence of intent.` }
+          : { id: "detection", coordinates: at, tone: "slate", evidenceId: detection.id, title: id, detail: `Radar detection ${seen}.` },
+    );
+  }
+  return labels;
 }

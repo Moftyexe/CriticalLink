@@ -12,7 +12,7 @@ import { AssessmentBadge, Badge, EmptyState, ErrorState, LoadingState, Tabs } fr
 import { reasonExplanation } from "../../components/common/vocabulary";
 import { formatTimeUtc } from "../../components/common/format";
 import { navigate } from "../../hooks/useHashRoute";
-import { CELTIC_SEA_BOUNDS, maritimeLayers } from "./layers";
+import { CELTIC_SEA_BOUNDS, maritimeLabels, maritimeLayers } from "./layers";
 
 type Tab = "decision" | "timeline" | "discrepancies" | "sources";
 
@@ -26,6 +26,7 @@ export function MaritimeWorkspace() {
   const decision = ws.decision;
 
   const layers = useMemo(() => (scenario ? maritimeLayers(scenario, evidence, decision) : []), [scenario, evidence, decision]);
+  const labels = useMemo(() => maritimeLabels(evidence, decision), [evidence, decision]);
 
   if (ws.scenario.loading && !scenario) return <LoadingState label="Loading maritime incident" />;
   if (!scenario) {
@@ -108,6 +109,7 @@ export function MaritimeWorkspace() {
             layers={layers}
             bounds={CELTIC_SEA_BOUNDS}
             ariaLabel="Maritime incident map"
+            labels={labels}
             onFeatureClick={({ properties }) => typeof properties.evidenceId === "string" && openEvidence(properties.evidenceId, decision?.id)}
           />
         </div>

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import maplibregl, { type GeoJSONSource, type LngLatBoundsLike, type StyleSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Crosshair, Eye, EyeOff, Layers, Map as MapIcon } from "lucide-react";
-import type { FeatureClick, MapLayerSpec } from "./types";
+import type { FeatureClick, MapLabel, MapLayerSpec } from "./types";
 import { ORIGIN_META } from "../common/vocabulary";
 
 const BASEMAP_KEY = "criticallink.basemap";
@@ -16,6 +16,8 @@ interface OperationalMapProps {
   onPick?: (coordinates: [number, number]) => void;
   height?: string;
   ariaLabel: string;
+  /** Callouts drawn as HTML markers (the raster basemap has no font glyphs for symbol layers). */
+  labels?: MapLabel[];
 }
 
 function baseStyle(basemap: boolean): StyleSpecification {
@@ -51,7 +53,7 @@ function readBasemap(): boolean {
 }
 
 /** Shared MapLibre canvas. Works without tiles (offline background) and without WebGL (fallback message). */
-export function OperationalMap({ layers, bounds, onFeatureClick, pickMode, onPick, height = "100%", ariaLabel }: OperationalMapProps) {
+export function OperationalMap({ layers, bounds, onFeatureClick, pickMode, onPick, height = "100%", ariaLabel, labels }: OperationalMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [ready, setReady] = useState(false);
@@ -62,6 +64,7 @@ export function OperationalMap({ layers, bounds, onFeatureClick, pickMode, onPic
     Object.fromEntries(layers.filter((l) => l.defaultVisible === false).map((l) => [l.id, true])),
   );
   const [legendOpen, setLegendOpen] = useState(false);
+  const [canvasWidth, setCanvasWidth] = useState(0);
   const handlers = useRef({ onFeatureClick, onPick, pickMode });
   handlers.current = { onFeatureClick, onPick, pickMode };
   const layersRef = useRef(layers);
@@ -96,6 +99,7 @@ export function OperationalMap({ layers, bounds, onFeatureClick, pickMode, onPic
       if (basemap && /tile|fetch|load/i.test(message)) setTileError(true);
     });
     map.on("load", () => setReady(true));
+    map.on("resize", () => setCanvasWidth(map.getContainer().clientWidth));
 
     const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: "map-popup" });
     map.on("mousemove", (event) => {
@@ -165,6 +169,38 @@ export function OperationalMap({ layers, bounds, onFeatureClick, pickMode, onPic
     const map = mapRef.current;
     if (map) map.getCanvas().style.cursor = pickMode ? "crosshair" : "";
   }, [pickMode]);
+
+  // Callout markers.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready || !labels?.length) return;
+    const markers = labels.map((label) => {
+      const el = document.createElement(label.evidenceId ? "button" : "div");
+      el.className = `map-callout tone-${label.tone}`;
+      el.dataset.testid = `map-label-${label.id}`;
+      const title = document.createElement("strong");
+      title.textContent = label.title;
+      el.append(title);
+      if (label.detail) {
+        const detail = document.createElement("span");
+        detail.textContent = label.detail;
+        el.append(detail);
+      }
+      if (label.evidenceId) {
+        const evidenceId = label.evidenceId;
+        el.addEventListener("click", (event) => {
+          event.stopPropagation();
+          handlers.current.onFeatureClick?.({ layerId: "label", properties: { evidenceId } });
+        });
+      }
+      // Open towards the side with more room so callouts stay inside narrow maps.
+      const flip = map.project(label.coordinates).x > map.getContainer().clientWidth * 0.55;
+      return new maplibregl.Marker({ element: el, anchor: flip ? "bottom-right" : "bottom-left", offset: [flip ? -8 : 8, -8] })
+        .setLngLat(label.coordinates)
+        .addTo(map);
+    });
+    return () => markers.forEach((m) => m.remove());
+  }, [labels, ready, canvasWidth]);
 
   const groups = useMemo(() => {
     const map = new Map<string, MapLayerSpec[]>();

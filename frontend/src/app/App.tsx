@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertOctagon } from "lucide-react";
 import { AppProvider, useApp } from "./AppContext";
 import { useHashRoute } from "../hooks/useHashRoute";
@@ -37,7 +37,9 @@ function ConnectivityBanner() {
 function Shell() {
   const route = useHashRoute();
   const [navOpen, setNavOpen] = useState(false);
-  const { mode } = useApp();
+  const { mode, closeInspector } = useApp();
+  // The inspector belongs to the page that opened it.
+  useEffect(() => closeInspector(), [route, closeInspector]);
   return (
     <div className="shell">
       <TopBar onToggleNav={() => setNavOpen((o) => !o)} />

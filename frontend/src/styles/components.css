@@ -1559,3 +1559,48 @@ button.pill {
   background: var(--surface-3);
   color: var(--text);
 }
+
+/* Map callouts: backend findings pinned where they apply. */
+.map-callout {
+  --callout: var(--slate);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-width: 210px;
+  padding: 5px 9px 6px;
+  background: rgba(10, 15, 24, 0.92);
+  color: var(--text);
+  border: 1px solid var(--callout);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs, 11px);
+  line-height: 1.3;
+  text-align: left;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+button.map-callout {
+  cursor: pointer;
+}
+button.map-callout:hover {
+  background: rgba(20, 29, 44, 0.96);
+}
+.map-callout strong {
+  color: var(--callout);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.map-callout span {
+  color: var(--text-2);
+}
+.map-callout.tone-orange { --callout: var(--orange); }
+.map-callout.tone-teal { --callout: var(--teal); }
+.map-callout.tone-blue { --callout: var(--blue); }
+.map-callout.tone-slate { --callout: var(--slate); }
+@media (max-width: 600px) {
+  .map-callout {
+    max-width: 160px;
+    padding: 4px 7px 5px;
+  }
+}

@@ -83,17 +83,19 @@ describe("mock humanitarian workflow (replayed backend records)", () => {
 });
 
 describe("mock maritime workflow (synthetic fixtures)", () => {
-  it("moves from analyst review to authority referral only after additional evidence", async () => {
+  it("holds the UAV survey until additional evidence localises a target", async () => {
     const api = mock();
     const first = await api.evaluateDecision(MARITIME_SCENARIO_ID);
     expect(first.domain).toBe("maritime");
     expect(first.status).toBe("human_review");
     expect(first.proposedActionId).toBe("analyst-review");
+    expect(first.excludedActions.map((e) => e.actionId)).toContain("uav-survey");
     await expect(api.reassessDecision(first.id, { evidenceIds: [] })).rejects.toBeInstanceOf(ApiError);
     const added = await api.requestAdditionalEvidence(MARITIME_SCENARIO_ID);
     expect(added.map((e) => e.id)).toEqual(["mar-ev-ais-b", "mar-ev-operator-fault-loc"]);
     const second = await api.reassessDecision(first.id, { evidenceIds: added.map((e) => e.id) });
-    expect(second.proposedActionId).toBe("authority-referral");
+    expect(second.proposedActionId).toBe("uav-survey");
+    expect(second.excludedActions.map((e) => e.actionId)).toContain("authority-referral");
     expect(second.supersedes).toBe(first.id);
     const ais = second.assessments.find((a) => a.key === "ais-continuity")!;
     expect(ais.label).toBe("AIS continuity");

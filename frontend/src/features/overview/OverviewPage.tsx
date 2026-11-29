@@ -58,7 +58,9 @@ export function OverviewPage() {
   const d = data.data;
 
   const byId = new Map(d.history.map((h) => [h.decision.id, h.decision]));
-  const current = d.scenarios.map((s) => ({ scenario: s, decision: heads[s.id] ? byId.get(heads[s.id]) ?? null : null }));
+  // Demo order: the humanitarian replay leads; maritime shows the same engine on a second domain.
+  const ordered = [...d.scenarios].sort((a, b) => Number(b.domain === "humanitarian") - Number(a.domain === "humanitarian"));
+  const current = ordered.map((s) => ({ scenario: s, decision: heads[s.id] ? byId.get(heads[s.id]) ?? null : null }));
   const pending = current.filter((c) => c.decision?.status === "human_review");
   const changes = d.history.filter((h) => h.previous && (h.statusChanged || h.actionChanged)).slice(0, 5);
   const allEvidence = Object.values(d.evidence).flat();
@@ -100,10 +102,10 @@ export function OverviewPage() {
       <div className="overview-grid">
         <Panel title="Scenarios" subtitle="Demonstration incidents. None represents current conditions.">
           <div className="scenario-cards">
-            {current.map(({ scenario, decision }) => (
+            {current.map(({ scenario, decision }, index) => (
               <button
                 key={scenario.id}
-                className="scenario-card"
+                className={`scenario-card${index === 0 ? " scenario-card-lead" : ""}`}
                 onClick={() => navigate(scenario.domain === "maritime" ? "maritime" : "humanitarian")}
                 data-testid={`scenario-card-${scenario.domain}`}
               >
@@ -111,8 +113,18 @@ export function OverviewPage() {
                   <span className="scenario-card-icon">{scenario.domain === "maritime" ? <Anchor size={16} /> : <LifeBuoy size={16} />}</span>
                   <span className="domain-tag">{scenario.domain}</span>
                   <span className="muted small">{scenario.origins.join(" · ")}</span>
+                  {index === 0 && (
+                    <Badge tone="teal" strong>
+                      Start here
+                    </Badge>
+                  )}
                 </div>
                 <strong>{scenario.title}</strong>
+                <span className="scenario-card-pitch">
+                  {scenario.domain === "humanitarian"
+                    ? "Replay of Copernicus EMS activation EMSR860. Unverified ground reports change the recommendation only through backend reassessment."
+                    : "The same evidence and decision engine on a second domain. Shows why a vessel that looks dark may not be."}
+                </span>
                 <span className="muted small">
                   {scenario.region} · {scenario.referenceDate ? formatUtc(scenario.referenceDate, { dateOnly: true }) : "date unknown"}
                 </span>

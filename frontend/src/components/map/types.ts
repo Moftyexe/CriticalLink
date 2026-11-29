@@ -23,6 +23,17 @@ export interface MapLayerSpec {
   hideInLegend?: boolean;
 }
 
+/** An HTML callout pinned to a coordinate. Used to state a backend finding where it applies on the map. */
+export interface MapLabel {
+  id: string;
+  coordinates: [number, number];
+  title: string;
+  detail?: string;
+  tone: "orange" | "teal" | "blue" | "slate";
+  /** Clicking the label opens this evidence record. */
+  evidenceId?: string;
+}
+
 export interface FeatureClick {
   layerId: string;
   properties: Record<string, unknown>;

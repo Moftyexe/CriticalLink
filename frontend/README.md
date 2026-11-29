@@ -42,9 +42,9 @@ Switch between **Mock** and **Live API** from the top bar at any time. To use th
    - *Reassess*: human review required, Kilkenny held, Carlow becomes the conditional alternative.
 3. Click any evidence chip to open the **evidence inspector**.
 4. **Maritime**:
-   - *Assess incident*: analyst review of the AIS gap and the unmatched radar detection.
+   - *Assess incident*: analyst review of the AIS gap and the unmatched radar detection. The UAV survey is held: there is no localised target, and the obvious "dark vessel" (ALPHA) is flagged by a single feed only.
    - *Retrieve evidence*: a second AIS feed and the operator's fault localisation.
-   - *Reassess*: referral for authority review, with the AIS gap explained.
+   - *Reassess*: ALPHA's gap is explained as receiver coverage ("Looked dark → explained" on the map), and an observation-only UAV survey is proposed for the unmatched radar contact near the fault, not ALPHA.
 5. **Decision history** compares previous and updated records, including the evidence diff and policy IDs.
 
 In mock mode, **Reset demo state** in the sidebar clears all simulated records.

@@ -1731,3 +1731,17 @@
 .timeline {
   overflow: hidden;
 }
+
+/* Lead scenario card (demo order). */
+.scenario-card-lead {
+  border-color: var(--teal-line);
+  background: linear-gradient(180deg, var(--teal-soft), transparent 70%), var(--surface-2);
+}
+.scenario-card-top .badge:last-child {
+  margin-left: auto;
+}
+.scenario-card-pitch {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
